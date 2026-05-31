@@ -50,6 +50,50 @@ founders-workshop/
 └── assets/                    # Minimal supporting files (if any)
 ```
 
+## Current Features
+
+**Portfolio Bench** — A diagram-style overview of all your ventures. Cards are nodes in a real tree layout, connected by SVG branching lines. Drag a card onto another to make it a sub-venture; drag to empty space to detach it back to root level. The layout algorithm automatically positions cards and redraws connections on every change.
+
+**Business Model Canvas (Blueprint tab)** — A live, editable 9-block canvas for each venture. Each block is a free-text textarea. A coherence score (0–100) updates in real time as you fill in blocks, rewarding completeness and internal consistency.
+
+**Financial Instruments tab** — Key metrics at a glance (revenue run-rate, cash on hand, gross margin, LTV:CAC ratio) with a directly editable core metrics form so you can enter real numbers. A what-if scenario builder lets you model price changes and marketing spend shifts. A 12-month cash projection chart (Chart.js) includes modeled quarterly tax liabilities.
+
+**Infrastructure Builder tab** — Track and cost the physical, software, and contractor assets that make up your business infrastructure. Monthly and one-time costs roll up into a burn percentage so you can see what your tooling is actually costing you.
+
+**Tax & Compliance tab** — Entity type selection (Sole Prop, LLC S-Corp election, S-Corp), operating state tracking for sales tax nexus, home office deduction tracking, 1099 contractor count with automatic reminders, and quarterly estimated tax modeling. Tax position is calculated on net income with self-employment tax surfaced separately for sole proprietors.
+
+**The Forge** — A quarterly stress test modal where you select decisions you're weighing (marketing push, price change, hire contractor, cost cut) and run a simulation. The sim applies directional effects to your metrics, recalculates tax position, and awards XP to relevant competencies. A repeat-run guard prevents XP farming.
+
+**Skill Ledger** — Seven founder competencies (Financial Fluency, Customer Insight, Systems & Leverage Design, Strategic Clarity, Execution Discipline, Positioning & Narrative, Tax & Compliance Fluency) tracked as 0–100 scores. XP is earned through Forge simulations. A global level and progress bar aggregate across all competencies.
+
+**The Codex** — A searchable knowledge base of business frameworks and tax concepts with "Apply to Current Venture" buttons that navigate you directly to the relevant section of the app.
+
+**Journal & History** — A chronological feed of every simulation run, decision, and XP award across all ventures.
+
+**Data persistence** — All state lives in `localStorage`. Full JSON export and import for backup and portability. Double-confirmed reset option. Auto-save every 45 seconds.
+
+---
+
+## Proposed Features
+
+**Venture header editing** — Venture name, stage, and thesis are locked after creation. An inline edit mode on the venture header would let you update these without recreating the venture or manually editing an exported JSON.
+
+**Infrastructure modal** — The current "Add Asset" flow uses five sequential browser `prompt()` dialogs. A proper slide-in modal with labeled fields, a category dropdown, and a single save action would make asset entry feel like part of the app rather than an afterthought.
+
+**Custom Forge decisions** — The Forge decision palette is hardcoded to four generic options. You should be able to add a free-text decision ("Do the Minneapolis Art Expo in Q3?") with estimated cost, expected revenue lift, and time investment — and get a narrative and cash impact back, turning the Forge into a real pre-decision tool.
+
+**Card detach affordance** — Dragging a child card to empty space to detach it is invisible to anyone who doesn't already know it works. A small detach button on cards that have a parent (or a right-click context menu) would make the hierarchy feel manipulable rather than accidental.
+
+**Skill Ledger activity feed** — XP currently appears in the Ledger with no clear trail. An activity feed showing "ran pricing simulation on Arcane Press → +3 Financial Fluency" would make progression feel earned and auditable rather than arbitrary.
+
+**Mobile navigation** — The sidebar is hidden on small screens with no fallback. A bottom tab bar with the five main sections would make the app usable on a phone — useful at a market booth, in a client meeting, or anywhere away from a desk.
+
+**Expandable Codex** — The Codex has five static entries. You should be able to add your own entries — a pricing model, a lesson learned, a framework you keep returning to — and tag them to specific ventures, turning the Codex into a personal knowledge base.
+
+**Venture report export** — The JSON export is solid for backup but unreadable outside the app. A second export option producing a clean HTML or markdown snapshot of a single venture's canvas, metrics, tax profile, and recent history would let you share it with a CPA, co-founder, or advisor.
+
+---
+
 ## Important Disclaimers
 
 - **This is educational modeling software**, not accounting or tax preparation software.
