@@ -17,8 +17,8 @@ This is a **self-contained single-file prototype** (index.html). Double-click to
 
 ## Core Philosophy
 
-- MBA depth is *computational*, not decorative. The numbers and narratives are derived from real frameworks and formulas (documented in `docs/MBA-UNDER-THE-HOOD.md`).
-- Gamification exists only to make progress and deliberate practice visible. It is *not* a game.
+- MBA depth is _computational_, not decorative. The numbers and narratives are derived from real frameworks and formulas (documented in `docs/MBA-UNDER-THE-HOOD.md`).
+- Gamification exists only to make progress and deliberate practice visible. It is _not_ a game.
 - Every screen connects. Change the Canvas → Sim outcomes and skill suggestions shift. Run a sim → metrics, journal, and XP all update.
 - Designed for the polymath creative operator who already thinks in systems, leverage, and pipelines (the same mindset that built production systems with +35% measured gains).
 
@@ -92,6 +92,32 @@ founders-workshop/
 
 **Venture report export** — The JSON export is solid for backup but unreadable outside the app. A second export option producing a clean HTML or markdown snapshot of a single venture's canvas, metrics, tax profile, and recent history would let you share it with a CPA, co-founder, or advisor.
 
+Grok's proposals
+
+• Maturing Progression Hook System: The Forge, Skill Ledger, global level, and XP tracking stay as the required dopamine on-ramp that pulls the user in. At Levels 1-3 it delivers clear, immediate competency gains and after-action hits. At Levels 4-7 the same system must be able to drop the bright progression language and XP bars into a quieter, private, archival mode so it stops feeling like a game to a sophisticated operator while still letting them run Forge sessions for structure when they want it.
+
+• Portfolio Capital Allocation Engine: Drag-and-drop hierarchy must drive real calculations so moving resources, burn, or contractors between parent and child ventures immediately updates consolidated runway, tax position, and optionality at the holding level. This turns the Portfolio Bench from a visual tree into the primary place a Level 3+ operator sees which ventures are subsidizing others and what happens when they deliberately starve one to fund another.
+
+• Scalable Tax & Compliance Model: Tax modeling must grow in depth without breaking lower levels. It needs proper S-Corp reasonable compensation, QBI phase-outs, multi-entity flow-through effects, and estimated payment timing. At Level 6-7 the same engine must surface advisor-level questions and let the user adjust assumptions to see multi-year cash deltas that can be logged and exported as evidence.
+
+• Diagnostic Forge Narrative Engine: After-action reports must stop being templated and start reading like a sharp operator talking directly to the user. The narrative pulls actual decision magnitudes, current metrics, tax profile, and portfolio allocations to call out specific cash, tax, and assumption risks. This is the main delivery vehicle for the hook's dopamine hit and the primary place where the models must finally feel like they have teeth instead of demo consequences.
+
+• Persistent Scenario Branching: Instruments what-if changes must be savable as named, comparable futures that survive sessions and can be directly loaded into a Forge run. Outcomes from running the Forge against a saved scenario must be permanently attached to it so the user can later review which assumptions held. At higher levels this becomes the main way an operator pressure-tests capital allocation moves before committing real money.
+
+• Real Data Ingestion + Reconciliation: Users must be able to paste or import actual last-90-days revenue by channel, contractor payments, or simple P&L rows. The system must immediately show deltas between modeled numbers and real data, offer to update live metrics, and create a journaled event. This directly attacks the demo feeling by making Forge and Instruments run on numbers that came from the actual bank instead of optimistic run rates.
+
+• Professional Artifact Export: One-click generation of clean, multi-page PDFs or structured exports containing portfolio overview, selected Forge runs with their full narratives, tax summaries, capital allocation decisions, and private competency evidence. At Levels 5-7 these artifacts must be presentable in advisor or family office settings without the user having to apologize for the source or manually reformat everything.
+
+• Level-Aware Presentation Layer: The interface must intelligently de-emphasize or re-label hook elements (bright level numbers, XP bars, certain Forge button prominence) based on the user's actual venture count, stage data, and self-described level. Lower-level users get the full dopamine surfaces; higher-level users get a quieter default without losing access to the underlying engine. This prevents the tool from continuing to sell the on-ramp to someone who has already passed through it.
+
+• Inter-Venture Dependency and Subsidy Modeling: The system must surface shared costs, shared contractors, channel overlap, and customer overlap between ventures as adjustable allocations. Changes to shared infrastructure must immediately flow through to each venture's unit economics, burn, and tax position. At Level 3+ this makes visible whether a shared resource is still the highest and best use of capital or should be unbundled.
+
+• Private Deliberate Practice Log: All Forge runs, major Instruments scenarios, capital allocation decisions, and competency gains must be archived as a clean, dated, exportable private record separate from the bright in-app progression display. At higher levels this becomes the operator's personal evidence file of rigorous thinking they can actually use with CPAs, partners, or in their own annual reviews.
+
+• Consequence Locking from Instruments into Forge: Any what-if adjustment the user makes must be capable of being locked as a fixed assumption for a specific Forge run so the outcome cannot be gamed by quietly tweaking numbers afterward. The locked scenario and its results must appear together in the journal and in exports. This forces the hook to deliver honest diagnostic power instead of feel-good simulations.
+
+• Quarterly Ritual Scaffolding and Archiving: The Forge must support a guided end-of-quarter flow that walks the user through reviewing each active venture (or the whole portfolio), choosing decisions that mirror real upcoming choices, running the simulation, reading the narrative out loud, and archiving the full result with one click. This turns the required hook into a repeatable operating rhythm instead of an ad-hoc button the user sometimes remembers to press.
+
 ---
 
 ## Important Disclaimers
@@ -105,6 +131,7 @@ founders-workshop/
 See `docs/ROADMAP.md` for evolution ideas (PWA install, real data import, AI mentor integration via skills, etc.).
 
 A companion skill (`skills/founders-workshop.md` in the parent workspace) can be created later to help you:
+
 - Populate real data from your actual businesses
 - Interpret simulation outputs against real constraints
 - Design next-quarter experiments
