@@ -1,0 +1,53 @@
+{
+  "id": "ex-2026-acme-creative",
+  "name": "Acme Creative Studio",
+  "thesis": "High-signal visual systems and production tooling for independent creators and small studios. Ships once, used daily.",
+  "stage": "Traction",
+  "createdAt": "2025-11-01",
+  "lastSimulated": "2026-05-15",
+  "canvas": {
+    "customerSegments": "Independent creators, small video studios, art directors at agencies, serious hobbyists upgrading their workflow.",
+    "valuePropositions": "Battle-tested production systems (clip-to-publish pipelines, asset automation) that deliver measurable 25-40% throughput gains with preserved voice and quality. Beautiful, ownable visual systems.",
+    "channels": "Direct (studio site + newsletter), X/YouTube (case studies + behind-the-scenes), referrals from past clients, occasional conference workshops.",
+    "customerRelationships": "High-touch onboarding calls, shared Notion workspace for ongoing tweaks, quarterly review calls, public case studies that become marketing.",
+    "revenueStreams": "Project-based systems builds ($8-25k), monthly retainer optimization & maintenance ($1.5-4k/mo), licensing of reusable pipeline templates + training ($2-6k one-time), occasional licensing of custom nodes/tools.",
+    "keyResources": "Deep personal production experience across video + generative tooling, existing client relationships, proprietary ComfyUI pipelines and evaluation harnesses, reputation for measurable results.",
+    "keyActivities": "Discovery & audit calls, pipeline architecture & implementation, documentation & training handoff, ongoing measurement + iteration, public teaching (YouTube/case studies).",
+    "keyPartnerships": "Tool vendors (occasional affiliate or co-marketing), complementary specialists (sound design, motion, legal), platform partners for distribution.",
+    "costStructure": "Primarily time (high-value), software subscriptions (ComfyUI cloud credits, editing tools, storage), occasional contractor support for overflow, marketing (time + small ad tests), equipment depreciation."
+  },
+  "metrics": {
+    "monthlyRevenueRunRate": 12400,
+    "grossMarginPercent": 0.72,
+    "cashOnHand": 28500,
+    "activeCustomers": 9,
+    "avgRevenuePerCustomer": 1378,
+    "monthlyBurn": 4100,
+    "ltv": 9200,
+    "cac": 1850,
+    "churnRateMonthly": 0.06
+  },
+  "tax": {
+    "entityType": "SoleProp",
+    "states": ["MN"],
+    "salesTaxPermit": false,
+    "nexusNotes": "Primarily service-based (digital products & consulting). Monitoring economic nexus thresholds in 2-3 additional states from template sales.",
+    "homeOfficeSqFt": 180,
+    "majorDeductionsYtd": ["software", "equipment", "education"],
+    "contractor1099Count": 1,
+    "estimatedQuarterlyTax": 1850
+  },
+  "assumptions": {
+    "startingCapital": 15000,
+    "targetGrossMargin": 0.70,
+    "priceElasticity": -1.2,
+    "marketingCACMultiplier": 1.0
+  },
+  "history": [
+    {
+      "date": "2026-02-10",
+      "type": "decision",
+      "note": "Launched first public case study on Shorts Machine pattern. CAC dropped from $2400 to $1850 on inbound leads."
+    }
+  ]
+}

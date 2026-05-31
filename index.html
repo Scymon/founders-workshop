@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Founder's Workshop • v0.1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --panel: #161616;
+      --panel-elevated: #1f1f1f;
+      --border: #262626;
+      --accent: #b4ff39;
+      --accent-dark: #9ee32e;
+      --text: #f5f5f5;
+      --text-secondary: #a1a1aa;
+      --muted: #71717a;
+    }
+    
+    body {
+      font-family: 'Instrument Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-feature-settings: "tnum" 1, "cv02" 1;
+      font-weight: 500;
+    }
+    
+    .font-display {
+      font-family: 'Chakra Petch', 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .executive-panel {
+      background: rgba(12, 12, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 8px 32px -8px rgb(0 0 0 / 0.45);
+      transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+      border-radius: 2px;
+    }
+    
+    .executive-panel:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(12, 12, 12, 0.82);
+    }
+
+    .metric-value {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-block {
+      background: rgba(12, 12, 12, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: all 0.15s ease;
+      border-radius: 2px;
+    }
+    
+    .canvas-block:hover {
+      border-color: rgba(180, 255, 57, 0.25);
+    }
+
+    .nav-item {
+      transition: all 0.1s ease;
+      font-family: 'Chakra Petch', 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+    }
+    
+    .nav-item:hover {
+      background-color: #1a1a1a;
+      color: #e4e4e7;
+    }
+    
+    .nav-item span {
+      font-family: 'Chakra Petch', 'Instrument Sans', system-ui, sans-serif;
+      letter-spacing: 0.03em;
+    }
+    
+    .nav-item.active {
+      background-color: #1f1f1f;
+      color: #f5f5f5;
+      border-left: 3px solid #b4ff39;
+    }
+
+    .venture-card {
+      transition: all 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+      box-shadow: 0 5px 10px -2px rgb(0 0 0 / 0.18), 0 2px 4px -1px rgb(0 0 0 / 0.1);
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    
+    .venture-card:hover {
+      transform: scale(1.0015);
+      box-shadow: 
+        0 7px 13px -3px rgb(0 0 0 / 0.24), 
+        0 3px 6px -2px rgb(0 0 0 / 0.13),
+        0 0 0 1px rgba(180, 255, 57, 0.045);
+      border-color: rgba(255, 255, 255, 0.115);
+      background: rgba(12, 12, 12, 0.79);
+    }
+
+    /* Card-based venture tree with flowchart connections */
+    .venture-tree-branch {
+      position: relative;
+    }
+    .venture-tree-branch .executive-panel {
+      transition: all 0.1s ease;
+    }
+    .venture-tree-branch .executive-panel:hover {
+      border-color: rgba(180, 255, 57, 0.25);
+    }
+    #portfolio-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 0.6875rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #71717a;
+    }
+
+    .workshop-input {
+      background-color: #0f0f0f;
+      border: 1px solid #262626;
+      color: #f5f5f5;
+      transition: all 0.1s ease;
+      border-radius: 2px;
+    }
+    
+    .workshop-input:focus {
+      outline: none;
+      border-color: #b4ff39;
+      box-shadow: 0 0 0 3px rgba(180, 255, 57, 0.1);
+    }
+
+    .metric-card {
+      background: rgba(12, 12, 12, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.3);
+      border-radius: 2px;
+    }
+
+    .founder-level {
+      background: linear-gradient(90deg, #b4ff39, #9ee32e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .coherence-bar {
+      height: 6px;
+      background: linear-gradient(to right, #f59e0b, #14b8a6);
+      transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .executive-table th {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .subtle-glow {
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.1);
+    }
+
+    .nav-header {
+      font-family: 'Chakra Petch', 'Instrument Sans', system-ui, sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      font-weight: 600;
+      color: #52525b;
+      text-transform: uppercase;
+    }
+
+    .data-value {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum";
+    }
+
+    body.dragging-venture .venture-card {
+      opacity: 0.75;
+      transition: opacity 0.1s ease;
+    }
+    .venture-card.drop-target {
+      border-color: #b4ff39 !important;
+      box-shadow: 0 0 0 2px rgba(180, 255, 57, 0.25);
+      background: rgba(12,12,12,0.85);
+    }
+
+    /* Primary Chartreuse Buttons - Executive Glass Tech Style */
+    .btn-primary {
+      background: #b4ff39;
+      color: #0a0a0a;
+      font-family: 'Chakra Petch', 'Instrument Sans', system-ui, sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      border: 1px solid #9ee32e;
+      box-shadow: 
+        0 2px 0 #9ee32e,
+        0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: all 0.1s cubic-bezier(0.23, 1.0, 0.32, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover {
+      background: #c1ff52;
+      box-shadow: 
+        0 3px 0 #9ee32e,
+        0 6px 14px rgba(0, 0, 0, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      background: #a3e635;
+      box-shadow: 
+        0 1px 0 #9ee32e,
+        0 2px 4px rgba(0, 0, 0, 0.3);
+      transform: translateY(1px);
+    }
+
+    /* Subtle top highlight for raised glass effect */
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(to right, rgba(255,255,255,0.4), rgba(255,255,255,0.15));
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-[#0a0a0a] text-[#f5f5f5] min-h-screen">
+  <!-- Top Bar -->
+  <div class="border-b border-white/10 bg-black/60 backdrop-blur-2xl sticky top-0 z-50">
+    <div class="max-w-[1480px] mx-auto px-6 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-x-3">
+        <div class="flex items-center gap-x-3">
+          <div class="w-9 h-9 rounded-sm bg-gradient-to-br from-[#b4ff39] to-[#9ee32e] flex items-center justify-center shadow-inner ring-1 ring-[#b4ff39]/30">
+            <i class="fa-solid fa-hammer text-white text-[17px]"></i>
+          </div>
+          <div class="flex items-baseline gap-x-2">
+            <span class="font-display text-[22px] font-semibold tracking-[-1.15px]">Founder's Workshop</span>
+            <span class="text-[10px] font-mono px-1.5 py-px rounded-sm bg-slate-800 text-[#b4ff39] border border-slate-700">v0.1</span>
+          </div>
+        </div>
+        <div class="pl-4 border-l border-white/10 text-xs text-zinc-500 hidden xl:block font-medium tracking-[0.08em]">
+          Executive Multi-Business OS
+        </div>
+      </div>
+
+      <!-- Global Founder Progress -->
+      <div class="flex items-center gap-x-4">
+        <div class="flex items-center gap-x-3 px-4 py-1.5 bg-[#1f1f1f] rounded-sm border border-[#262626]">
+          <div class="flex items-center gap-x-2">
+            <div>
+              <div class="text-[10px] text-slate-400 tracking-widest">FOUNDER LEVEL</div>
+              <div id="global-level" class="font-display text-xl font-semibold text-[#b4ff39] leading-none">4</div>
+            </div>
+            <div class="w-px h-7 bg-slate-700"></div>
+            <div>
+              <div id="global-xp" class="font-mono text-sm font-medium text-slate-200">2,840 <span class="text-slate-500 text-xs">/ 4,200 XP</span></div>
+              <div class="w-28 h-1.5 bg-slate-800 rounded mt-1 overflow-hidden">
+                <div id="global-xp-bar" class="h-1.5 bg-gradient-to-r from-[#b4ff39] to-[#9ee32e] rounded" style="width: 67.6%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-x-2">
+          <button onclick="exportState()" 
+                  class="flex items-center gap-x-2 px-3.5 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 rounded-sm transition-colors">
+            <i class="fa-solid fa-download text-xs"></i>
+            <span class="hidden sm:inline">Export</span>
+          </button>
+          <label class="flex items-center gap-x-2 px-3.5 py-1.5 text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 rounded-sm transition-colors cursor-pointer">
+            <i class="fa-solid fa-upload text-xs"></i>
+            <span class="hidden sm:inline">Import</span>
+            <input type="file" id="import-file" accept=".json" class="hidden" onchange="importState(event)">
+          </label>
+          <button onclick="showSettingsModal()" 
+                  class="flex items-center justify-center w-9 h-9 bg-white/5 hover:bg-white/10 border border-white/10 rounded-sm transition-colors"
+                  title="Settings & Data">
+            <i class="fa-solid fa-cog text-sm"></i>
+          </button>
+          <button onclick="showCommandPalette()" 
+                  class="flex items-center justify-center w-9 h-9 bg-white/5 hover:bg-white/10 border border-white/10 rounded-sm transition-colors">
+            <i class="fa-solid fa-terminal text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-[1480px] mx-auto flex">
+    <!-- Sidebar Navigation -->
+    <div class="w-56 border-r border-white/10 bg-black/40 backdrop-blur-2xl min-h-[calc(100vh-3.5rem)] p-3 hidden lg:block">
+      <div class="px-3 pt-2 pb-4">
+        <div class="nav-header mb-2">WORKSHOP</div>
+        
+        <div onclick="navigateTo('portfolio')" class="nav-item active flex items-center gap-x-3 px-3 py-2 rounded-sm cursor-pointer mb-0.5" id="nav-portfolio">
+          <i class="fa-solid fa-briefcase w-4"></i>
+          <span>Portfolio Bench</span>
+        </div>
+        
+        <div onclick="navigateTo('venture')" class="nav-item flex items-center gap-x-3 px-3 py-2 rounded-sm cursor-pointer mb-0.5" id="nav-venture">
+          <i class="fa-solid fa-building w-4"></i>
+          <span>Active Venture</span>
+        </div>
+        
+        <div onclick="navigateTo('ledger')" class="nav-item flex items-center gap-x-3 px-3 py-2 rounded-sm cursor-pointer mb-0.5" id="nav-ledger">
+          <i class="fa-solid fa-chart-line w-4"></i>
+          <span>Skill Ledger</span>
+        </div>
+        
+        <div onclick="navigateTo('codex')" class="nav-item flex items-center gap-x-3 px-3 py-2 rounded-sm cursor-pointer mb-0.5" id="nav-codex">
+          <i class="fa-solid fa-book w-4"></i>
+          <span>The Codex</span>
+        </div>
+        
+        <div onclick="navigateTo('journal')" class="nav-item flex items-center gap-x-3 px-3 py-2 rounded-sm cursor-pointer" id="nav-journal">
+          <i class="fa-solid fa-book-open w-4"></i>
+          <span>Journal &amp; History</span>
+        </div>
+      </div>
+
+      <div class="px-3 pt-3 border-t border-slate-700 mt-1">
+        <div class="nav-header mb-2">QUICK ACTIONS</div>
+        <button onclick="showNewVentureWizard()" 
+                class="w-full flex items-center justify-center gap-x-2 btn-primary text-sm py-2 rounded-sm mb-2">
+          <i class="fa-solid fa-plus"></i>
+          <span>New Venture</span>
+        </button>
+        
+        <button onclick="runGlobalSimulation()" 
+                class="w-full flex items-center justify-center gap-x-2 bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium py-2 rounded-sm">
+          <i class="fa-solid fa-play"></i>
+          <span>Run Quarterly Reviews</span>
+        </button>
+
+
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 p-6 max-w-[1200px] bg-black/20 backdrop-blur-sm">
+      
+      <!-- PORTFOLIO BENCH VIEW -->
+      <div id="view-portfolio">
+        <div class="flex items-end justify-between mb-5">
+          <div>
+            <div class="section-title">PORTFOLIO</div>
+            <h1 class="font-display text-3xl tracking-tighter font-semibold">Portfolio Bench</h1>
+          </div>
+          <div class="text-right text-xs text-slate-400">
+            <div id="portfolio-summary"></div>
+          </div>
+        </div>
+
+        <div id="venture-grid" style="position: relative; min-height: 200px;">
+          <!-- Cards rendered here as real DOM elements -->
+          <!-- SVG layer for flowchart-style connecting lines (Mermaid-like branching) -->
+          <svg id="portfolio-connections" width="100%" height="100%" style="position: absolute; top: 0; left: 0; pointer-events: none; z-index: 0;"></svg>
+          <div id="portfolio-cards" style="position: relative; z-index: 1;"></div>
+        </div>
+
+        <div class="mt-8 text-xs text-slate-500 flex items-center gap-x-2">
+          <i class="fa-solid fa-info-circle"></i>
+          <span>Drag a card onto another to make it a sub-venture. The cards stay full-size and connected with branching lines. Drop on empty space to detach.</span>
+        </div>
+      </div>
+
+      <!-- VENTURE WORKSPACE VIEW -->
+      <div id="view-venture" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-x-3">
+            <button onclick="navigateTo('portfolio')" class="text-slate-400 hover:text-slate-200">
+              <i class="fa-solid fa-arrow-left mr-2"></i>
+              <span class="text-sm">Back to Portfolio</span>
+            </button>
+            <div class="h-4 w-px bg-slate-700"></div>
+            <div id="venture-header" class="flex items-center gap-x-3">
+              <!-- Dynamic header populated by JS -->
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-x-2">
+            <button onclick="saveCurrentVenture()" class="px-4 py-1.5 text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 rounded-sm flex items-center gap-x-2">
+              <i class="fa-solid fa-save"></i>
+              <span>Save Changes</span>
+            </button>
+            <button onclick="showForgeModal()" class="px-4 py-1.5 text-xs font-semibold btn-primary rounded-sm flex items-center gap-x-2">
+              <i class="fa-solid fa-flask"></i>
+              <span>Open Forge</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Venture Tabs -->
+        <div class="flex border-b border-slate-700 mb-5 text-sm">
+          <div onclick="switchVentureTab('blueprint')" class="venture-tab px-5 py-2 font-medium border-b-2 border-[#b4ff39] cursor-pointer" data-tab="blueprint">Blueprint</div>
+          <div onclick="switchVentureTab('instruments')" class="venture-tab px-5 py-2 font-medium text-slate-400 hover:text-slate-200 cursor-pointer" data-tab="instruments">Instruments</div>
+          <div onclick="switchVentureTab('infrastructure')" class="venture-tab px-5 py-2 font-medium text-slate-400 hover:text-slate-200 cursor-pointer" data-tab="infrastructure">Infrastructure</div>
+          <div onclick="switchVentureTab('tax')" class="venture-tab px-5 py-2 font-medium text-slate-400 hover:text-slate-200 cursor-pointer" data-tab="tax">Tax &amp; Compliance</div>
+        </div>
+
+        <!-- BLUEPRINT TAB -->
+        <div id="tab-blueprint">
+          <div class="mb-3 flex justify-between items-end">
+            <div>
+              <div class="section-title">BUSINESS MODEL CANVAS</div>
+              <div class="text-sm text-slate-400">Live coherence scoring • Changes update projections instantly</div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs text-slate-400">COHERENCE</div>
+              <div class="flex items-baseline justify-end gap-x-1.5">
+                <div id="coherence-score" class="font-display text-4xl font-semibold text-[#b4ff39]">78</div>
+                <div class="text-xs text-slate-500">/ 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="canvas-grid">
+            <!-- 9 blocks populated dynamically by renderCanvas() -->
+          </div>
+        </div>
+
+        <!-- INSTRUMENTS TAB -->
+        <div id="tab-instruments" class="hidden">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div class="metric-card rounded-sm p-4">
+              <div class="text-xs text-slate-400">REVENUE RUN-RATE</div>
+              <div id="metric-revenue" class="font-display text-4xl font-semibold data-value mt-1">$12,400</div>
+              <div class="text-xs text-emerald-400 mt-1">+18% vs last quarter</div>
+            </div>
+            <div class="metric-card rounded-sm p-4">
+              <div class="text-xs text-slate-400">CASH ON HAND</div>
+              <div id="metric-cash" class="font-display text-4xl font-semibold data-value mt-1">$28,500</div>
+              <div id="metric-runway" class="text-xs text-slate-400 mt-1">27.8 weeks runway</div>
+            </div>
+            <div class="metric-card rounded-sm p-4">
+              <div class="text-xs text-slate-400">GROSS MARGIN</div>
+              <div id="metric-gm" class="font-display text-4xl font-semibold data-value mt-1">72%</div>
+              <div class="text-xs text-emerald-400 mt-1">Strong for services</div>
+            </div>
+            <div class="metric-card rounded-sm p-4">
+              <div class="text-xs text-slate-400">LTV : CAC</div>
+              <div id="metric-ltvcac" class="font-display text-4xl font-semibold data-value mt-1">4.97</div>
+              <div class="text-xs text-emerald-400 mt-1">Healthy (&gt;3× target)</div>
+            </div>
+          </div>
+
+          <!-- Direct Metrics Editor (addresses the biggest functional gap) -->
+          <div class="executive-panel rounded-sm p-5 mb-4">
+            <div class="section-title mb-3">EDIT CORE METRICS</div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-sm">
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">Monthly Revenue Run Rate</div>
+                <input type="number" id="edit-revenue" class="workshop-input w-full px-2 py-1.5 rounded-sm text-sm" 
+                       oninput="updateCoreMetricsFromEditor()">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">Cash on Hand</div>
+                <input type="number" id="edit-cash" class="workshop-input w-full px-2 py-1.5 rounded-sm text-sm" 
+                       oninput="updateCoreMetricsFromEditor()">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">Monthly Burn</div>
+                <input type="number" id="edit-burn" class="workshop-input w-full px-2 py-1.5 rounded-sm text-sm" 
+                       oninput="updateCoreMetricsFromEditor()">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">Gross Margin %</div>
+                <input type="number" id="edit-gm" step="0.01" min="0" max="1" class="workshop-input w-full px-2 py-1.5 rounded-sm text-sm" 
+                       oninput="updateCoreMetricsFromEditor()">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">Active Customers</div>
+                <input type="number" id="edit-customers" class="workshop-input w-full px-2 py-1.5 rounded-sm text-sm" 
+                       oninput="updateCoreMetricsFromEditor()">
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400 mb-1">CAC</div>
+                <input type="number" id="edit-cac" class="workshop-input w-full px-2 py-1.5 rounded-sm text-sm" 
+                       oninput="updateCoreMetricsFromEditor()">
+              </div>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-2">Changes are saved immediately. Projections and tax model update live.</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+            <!-- What-If Controls -->
+            <div class="lg:col-span-2 executive-panel rounded-sm p-5">
+              <div class="section-title mb-3">WHAT-IF SCENARIO BUILDER</div>
+              <div class="space-y-5">
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <div>Price change</div>
+                    <div id="price-val" class="font-mono text-[#b4ff39]">0%</div>
+                  </div>
+                  <input type="range" id="price-slider" min="-25" max="30" step="5" value="0" class="w-full accent-[#b4ff39]"
+                         oninput="updateWhatIfPreview()">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <div>Marketing spend change</div>
+                    <div id="marketing-val" class="font-mono text-[#b4ff39]">+0%</div>
+                  </div>
+                  <input type="range" id="marketing-slider" min="-30" max="60" step="10" value="0" class="w-full accent-[#b4ff39]"
+                         oninput="updateWhatIfPreview()">
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <div>New customer volume</div>
+                    <div id="volume-val" class="font-mono text-[#b4ff39]">0%</div>
+                  </div>
+                  <input type="range" id="volume-slider" min="-20" max="50" step="5" value="0" class="w-full accent-[#b4ff39]"
+                         oninput="updateWhatIfPreview()">
+                </div>
+                
+                <button onclick="applyWhatIfToMetrics()" 
+                        class="w-full py-2.5 bg-slate-700 hover:bg-slate-600 text-sm font-semibold rounded-sm transition-colors">
+                  Apply to Current Metrics
+                </button>
+                <div class="text-[10px] text-center text-slate-500">These are temporary — use the Forge for permanent quarterly simulations</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-3 executive-panel rounded-sm p-5">
+              <div class="section-title mb-3">12-MONTH CASH PROJECTION (INCL. TAX)</div>
+              <div class="relative w-full" style="height: 260px;">
+                <canvas id="projection-chart" class="w-full h-full"></canvas>
+              </div>
+              <div class="mt-3 text-[10px] text-slate-400">Includes modeled quarterly tax liabilities based on current entity + nexus profile.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INFRASTRUCTURE BUILDER TAB -->
+        <div id="tab-infrastructure" class="hidden">
+          <div class="mb-4">
+            <div class="section-title">INFRASTRUCTURE BUILDER</div>
+            <div class="text-sm text-slate-400">Track and cost your key business infrastructure and assets</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+            <div class="executive-panel rounded-sm p-5">
+              <div class="text-xs text-slate-400">TOTAL MONTHLY INFRASTRUCTURE COST</div>
+              <div id="infra-monthly-total" class="font-display text-4xl font-semibold text-[#b4ff39] mt-1">$0</div>
+            </div>
+            <div class="executive-panel rounded-sm p-5">
+              <div class="text-xs text-slate-400">TOTAL ONE-TIME INVESTMENT</div>
+              <div id="infra-onetime-total" class="font-display text-4xl font-semibold mt-1">$0</div>
+            </div>
+            <div class="executive-panel rounded-sm p-5">
+              <div class="text-xs text-slate-400">% OF CURRENT MONTHLY BURN</div>
+              <div id="infra-burn-percent" class="font-display text-4xl font-semibold mt-1">0%</div>
+            </div>
+          </div>
+
+          <div class="executive-panel rounded-sm p-5 mb-4">
+            <div class="flex justify-between items-center mb-4">
+              <div class="font-semibold">Current Infrastructure</div>
+              <button onclick="showAddInfrastructureModal()" 
+                      class="px-3 py-1.5 text-xs bg-[#b4ff39] text-black font-semibold rounded-sm hover:bg-[#9ee32e]">
+                + Add Asset
+              </button>
+            </div>
+
+            <div id="infrastructure-list" class="space-y-2">
+              <!-- Populated by renderInfrastructureBuilder -->
+            </div>
+          </div>
+
+          <div class="text-xs text-slate-400 bg-[#1f1f1f] border border-slate-700 rounded-sm p-3">
+            Tip: Infrastructure costs flow into your monthly burn. Use this builder to model new equipment, software, office space, or contractors before committing.
+          </div>
+        </div>
+
+        <!-- TAX & COMPLIANCE TAB -->
+        <div id="tab-tax" class="hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="executive-panel rounded-sm p-5">
+              <div class="section-title mb-3">ENTITY &amp; TAX PROFILE</div>
+              
+              <div class="space-y-4 text-sm">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Entity Type</label>
+                  <select id="tax-entity" onchange="updateTaxProfile()" class="workshop-input w-full rounded-sm px-3 py-2 text-sm">
+                    <option value="SoleProp">Sole Proprietorship (default)</option>
+                    <option value="LLCS">LLC — S Corporation election</option>
+                    <option value="SCorp">S-Corporation</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Primary Operating States</label>
+                  <input id="tax-states" type="text" class="workshop-input w-full rounded-sm px-3 py-2 text-sm" 
+                         placeholder="MN, WI" onchange="updateTaxProfile()">
+                  <div class="text-[10px] text-slate-500 mt-1">Used for nexus calculations. MN ST-19 permit focus.</div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                  <label class="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" id="tax-permit" onchange="updateTaxProfile()" class="accent-[#b4ff39] w-4 h-4">
+                    <span>Sales tax permit obtained (ST-19 or equivalent)</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Estimated Quarterly Tax Payment (current baseline)</label>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xl font-semibold">$</span>
+                    <input id="tax-quarterly" type="number" class="workshop-input flex-1 rounded-sm px-3 py-2 text-sm" onchange="updateTaxProfile()">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="executive-panel rounded-sm p-5">
+              <div class="section-title mb-3">KEY DEDUCTIONS &amp; COMPLIANCE</div>
+              
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Home Office (sq ft)</label>
+                  <input id="tax-homeoffice" type="number" class="workshop-input w-full rounded-sm px-3 py-2 text-sm" onchange="updateTaxProfile()">
+                </div>
+                
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Major Deduction Categories (this year)</label>
+                  <div class="flex flex-wrap gap-2" id="deduction-pills">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1"># of 1099 Contractors Paid YTD</label>
+                  <input id="tax-contractors" type="number" class="workshop-input w-24 rounded-sm px-3 py-2 text-sm" onchange="updateTaxProfile()">
+                  <div class="text-[10px] text-[#b4ff39] mt-1" id="contractor-warning"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-4 text-xs bg-[#1f1f1f] border border-slate-700 rounded-sm p-4 text-slate-400">
+            <strong class="text-[#b4ff39]">Note:</strong> Tax modeling here is for strategic scenario planning only. It uses simplified estimates and does not replace professional tax advice. Always consult a qualified CPA for your actual situation.
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILL LEDGER VIEW -->
+      <div id="view-ledger" class="hidden">
+        <div class="mb-5">
+          <div class="section-title">PROGRESSION</div>
+          <h1 class="font-display text-3xl tracking-tighter font-semibold">Skill Ledger</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+          <div class="lg:col-span-3 executive-panel rounded-sm p-6">
+            <div class="mb-4 flex justify-between items-baseline">
+              <div class="font-semibold">Founder Competencies</div>
+              <div class="text-xs text-slate-400">XP earned through deliberate practice &amp; simulations</div>
+            </div>
+            
+            <div id="competency-list" class="space-y-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 executive-panel rounded-sm p-6">
+            <div class="font-semibold mb-3">Recent Milestones</div>
+            <div id="milestone-list" class="text-sm space-y-3 text-slate-300">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CODEX VIEW -->
+      <div id="view-codex" class="hidden">
+        <div class="mb-5 flex items-end justify-between">
+          <div>
+            <div class="section-title">KNOWLEDGE BASE</div>
+            <h1 class="font-display text-3xl tracking-tighter font-semibold">The Codex</h1>
+          </div>
+          <input id="codex-search" type="text" placeholder="Search frameworks, tax, unit economics..." 
+                 class="workshop-input w-72 rounded-sm px-4 py-2 text-sm" onkeyup="filterCodex()">
+        </div>
+
+        <div id="codex-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated by renderCodex() -->
+        </div>
+      </div>
+
+      <!-- JOURNAL VIEW -->
+      <div id="view-journal" class="hidden">
+        <div class="mb-5">
+          <div class="section-title">FOUNDER RECORD</div>
+          <h1 class="font-display text-3xl tracking-tighter font-semibold">Journal &amp; History</h1>
+        </div>
+        
+        <div class="executive-panel rounded-sm p-5">
+          <div id="journal-list" class="space-y-3 max-h-[520px] overflow-auto pr-2 text-sm">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FORGE MODAL -->
+  <div id="forge-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[100]">
+    <div class="executive-panel w-full max-w-2xl mx-4 overflow-hidden border border-white/10">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-black/40">
+        <div>
+          <span class="font-display text-xl">The Forge</span>
+          <span class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-700">Quarterly Stress Test</span>
+        </div>
+        <button onclick="closeForgeModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      
+      <div class="p-6">
+        <div class="text-sm mb-4 text-slate-300">
+          Select the decisions you are weighing. This models one real quarterly review.
+          <strong>Repeated runs in quick succession award no XP</strong> — the system is designed to reward thoughtful use, not button mashing.
+        </div>
+        
+        <div class="space-y-3" id="forge-decisions">
+          <!-- Populated dynamically per venture -->
+        </div>
+      </div>
+      
+      <div class="px-6 py-4 border-t border-slate-700 bg-[#1f1f1f] flex justify-end gap-x-3">
+        <button onclick="closeForgeModal()" class="px-5 py-2 text-sm font-medium rounded-sm border border-[#262626]">Cancel</button>
+        <button onclick="executeForgeSimulation()" class="px-6 py-2 text-sm font-semibold btn-primary rounded-sm">Run Quarterly Review</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" onclick="if (event.target.id === 'settings-modal') closeSettingsModal()" class="hidden fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[110]">
+    <div onclick="event.stopImmediatePropagation()" class="executive-panel w-full max-w-lg mx-4 overflow-hidden border border-white/10">
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-black/40">
+        <div class="flex items-center gap-x-3">
+          <i class="fa-solid fa-cog text-[#b4ff39]"></i>
+          <span class="font-display text-xl">Workshop Settings</span>
+        </div>
+        <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="p-6 space-y-6 text-sm">
+        <!-- Workshop Info -->
+        <div>
+          <div class="uppercase text-xs tracking-widest text-slate-400 mb-2 font-semibold">Workshop</div>
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="font-medium">Founder's Workshop</div>
+              <div class="text-xs text-slate-400">v0.1 • Local-only • No cloud</div>
+            </div>
+            <div class="text-right text-xs font-mono text-slate-400">D:\dev\AI\grok\...</div>
+          </div>
+        </div>
+
+        <!-- Data Management -->
+        <div>
+          <div class="uppercase text-xs tracking-widest text-slate-400 mb-2 font-semibold">Data Management</div>
+          <div class="space-y-2">
+            <button onclick="exportState(); closeSettingsModal();" 
+                    class="w-full flex items-center justify-between px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-sm text-left border border-[#262626]">
+              <div class="flex items-center gap-x-3">
+                <i class="fa-solid fa-download w-4"></i>
+                <span>Export Full Workshop (JSON)</span>
+              </div>
+              <span class="text-xs text-slate-400">Backup</span>
+            </button>
+
+            <label class="w-full flex items-center justify-between px-4 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-sm text-left border border-[#262626] cursor-pointer">
+              <div class="flex items-center gap-x-3">
+                <i class="fa-solid fa-upload w-4"></i>
+                <span>Import Workshop (JSON)</span>
+              </div>
+              <span class="text-xs text-slate-400">Restore</span>
+              <input type="file" accept=".json" class="hidden" onchange="importState(event); closeSettingsModal()">
+            </label>
+
+            <div class="pt-2 space-y-2">
+              <button onclick="resetToPseudoData()" 
+                      class="w-full flex items-center justify-center gap-x-2 px-4 py-2.5 bg-[#b4ff39]/10 hover:bg-[#b4ff39]/20 text-[#b4ff39] rounded-sm text-left border border-[#b4ff39]/30 transition-colors">
+                <i class="fa-solid fa-sync-alt"></i>
+                <span class="font-medium">Reset to Pseudo Data</span>
+              </button>
+              <div class="text-[10px] text-center text-[#b4ff39]/70">Restores the rich demo businesses with sample data.</div>
+
+              <button onclick="resetWorkshopWithConfirmation()" 
+                      class="w-full flex items-center justify-center gap-x-2 px-4 py-2.5 bg-red-900/40 hover:bg-red-900/60 text-red-300 hover:text-red-200 rounded-sm text-left border border-red-800/60 transition-colors">
+                <i class="fa-solid fa-trash-alt"></i>
+                <span class="font-medium">Reset Workshop — Start Completely Fresh</span>
+              </button>
+              <div class="text-[10px] text-center text-red-400/70">This permanently clears all data in this browser. Export first.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcuts -->
+        <div>
+          <div class="uppercase text-xs tracking-widest text-slate-400 mb-2 font-semibold">Keyboard</div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-300">
+            <div class="flex justify-between"><span class="text-slate-400">Command Palette</span> <span class="font-mono">Ctrl/Cmd + K</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Open Codex</span> <span class="font-mono">?</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">New Venture</span> <span class="font-mono">Via Settings or +</span></div>
+            <div class="flex justify-between"><span class="text-slate-400">Close modals</span> <span class="font-mono">Esc</span></div>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-700 text-xs text-slate-400 leading-relaxed">
+          All data stays in your browser only. This is modeling software for strategic thinking and learning — not a replacement for professional tax, legal, or accounting advice.
+        </div>
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-700 bg-[#1f1f1f] text-right">
+        <button onclick="closeSettingsModal()" class="px-5 py-2 text-sm font-medium rounded-sm border border-[#262626] hover:bg-slate-800">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast / Notification -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 bg-[#1f1f1f] border border-slate-700 text-sm px-5 py-3 rounded-sm shadow-2xl flex items-center gap-x-3 z-[200]">
+    <div id="toast-message"></div>
+  </div>
+
+  <script>
+    // ============================================
+    // FOUNDERS WORKSHOP — CORE STATE & ENGINE v0.1
+    // ============================================
+    
+    let state = {
+      version: "0.1",
+      founder: {
+        level: 4,
+        xp: 2840,
+        competencies: {
+          "Financial Fluency": 68,
+          "Customer Insight": 54,
+          "Systems & Leverage Design": 82,
+          "Strategic Clarity": 61,
+          "Execution Discipline": 73,
+          "Positioning & Narrative": 59,
+          "Tax & Compliance Fluency": 41
+        }
+      },
+      businesses: [],
+      journal: [],
+      currentVentureId: null,
+      currentVentureTab: 'blueprint'
+    }
+
+    let projectionChart = null
+
+    function escapeHtml(str) {
+      if (!str) return ''
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;')
+    }
+
+    // --- BUSINESS ENGINE (Pure functions) ---
+    function calculateCoherenceScore(canvas) {
+      let score = 45
+      const blocks = Object.values(canvas)
+      
+      blocks.forEach(text => {
+        if (text && text.length > 45) score += 6
+        else if (text && text.length > 20) score += 3
+      })
+      
+      // Simple consistency bonuses
+      if (canvas.revenueStreams && canvas.valuePropositions && 
+          canvas.revenueStreams.toLowerCase().includes(canvas.valuePropositions.toLowerCase().slice(0, 12))) {
+        score += 9
+      }
+      if (canvas.channels && canvas.customerSegments) score += 7
+      
+      return Math.min(100, Math.max(35, Math.floor(score)))
+    }
+
+    function calculateUnitEconomics(m) {
+      const cm = m.avgRevenuePerCustomer * (m.grossMarginPercent || 0.65)
+      const ltv = m.churnRateMonthly > 0 ? cm / m.churnRateMonthly : cm * 18
+      const ratio = m.cac > 0 ? ltv / m.cac : 4.0
+      return { ltv: Math.round(ltv), ltvCacRatio: Number(ratio.toFixed(2)) }
+    }
+
+    function calculateRunway(cash, monthlyBurn) {
+      if (!monthlyBurn || monthlyBurn <= 0) return 999
+      return Math.round((cash / monthlyBurn) * 4.33 * 10) / 10
+    }
+
+    function calculateTaxPosition(biz) {
+      const m = biz.metrics
+      const t = biz.tax || {}
+      const annualRevenue = m.monthlyRevenueRunRate * 12
+      const annualOpex = (m.monthlyBurn || 0) * 12
+
+      // Rough taxable income (profit after COGS + operating expenses)
+      // gross profit - most opex (80% assumed deductible for simplicity)
+      const grossProfit = annualRevenue * (m.grossMarginPercent || 0.65)
+      let taxableIncome = Math.max(0, Math.round(grossProfit - annualOpex * 0.80))
+
+      let incomeTaxRate = 0.22
+      if (t.entityType === 'SCorp') incomeTaxRate = 0.18
+      else if (t.entityType === 'LLCS') incomeTaxRate = 0.20
+
+      let incomeTax = Math.round(taxableIncome * incomeTaxRate)
+
+      // Self-employment tax (big one for solopreneurs)
+      let seTax = 0
+      const isSolePropOrLLC = !t.entityType || t.entityType === 'SoleProp' || t.entityType === 'LLCS'
+      if (isSolePropOrLLC) {
+        const seBase = Math.min(taxableIncome, 168600) // 2024-ish SS wage base
+        seTax = Math.round(seBase * 0.153) // 15.3% (employee + employer portions)
+      }
+
+      let estimatedAnnualTax = incomeTax + seTax
+
+      // Sales tax / economic nexus (fixed threshold)
+      let salesTaxLiability = 0
+      const nexusThreshold = 100000
+      if (!t.salesTaxPermit && annualRevenue > nexusThreshold) {
+        salesTaxLiability = Math.round(annualRevenue * 0.065 * 0.35)
+      }
+
+      const quarterly = Math.round((estimatedAnnualTax + salesTaxLiability) / 4)
+
+      return {
+        estimatedAnnual: estimatedAnnualTax,
+        quarterlyPayment: quarterly,
+        salesTaxRisk: salesTaxLiability > 0,
+        effectiveRate: incomeTaxRate,
+        seTax,
+        taxableIncome
+      }
+    }
+
+    function projectFinancials(biz, months = 12) {
+      const m = { ...biz.metrics }
+      const t = biz.tax || {}
+      let cash = m.cashOnHand
+      const results = []
+      
+      const taxPos = calculateTaxPosition(biz)
+      
+      for (let mo = 1; mo <= months; mo++) {
+        let rev = m.monthlyRevenueRunRate * (1 + (mo > 3 ? 0.012 : 0))
+        let gross = rev * (m.grossMarginPercent || 0.65)
+        let opex = m.monthlyBurn || 3800
+        
+        let taxThisQuarter = 0
+        if (mo % 3 === 0) taxThisQuarter = taxPos.quarterlyPayment
+        
+        cash = Math.round(cash + gross - opex - taxThisQuarter)
+        
+        results.push({
+          month: mo,
+          cash: Math.max(0, cash),
+          taxPaid: taxThisQuarter
+        })
+      }
+      return results
+    }
+
+    function simulateQuarter(biz, decisions) {
+      const m = biz.metrics
+      let narrative = []
+      let xpGains = {}
+      let isRepeatReview = false
+
+      // --- Anti-farming / Professional Review Logic ---
+      const now = Date.now()
+      const lastReview = biz.lastReviewTimestamp || 0
+      const timeSinceLastReview = now - lastReview
+
+      // Treat runs within ~90 seconds of real time as repeat attempts on the same period
+      if (timeSinceLastReview < 90 * 1000) {
+        isRepeatReview = true
+      }
+
+      // Check if the user actually selected any real decisions
+      const hasRealDecisions = Object.values(decisions).some(v => !!v)
+
+      // Strict policy: Any review run within the short time window is considered a repeat.
+      // Repeated runs should not award XP. This prevents spamming the Forge for progression.
+      if (isRepeatReview) {
+        narrative.push("This appears to be a rapid repeat review of the same period. No new competency progress is recorded for repeated runs of the Forge.")
+        biz.lastReviewTimestamp = now
+        biz.lastSimulated = new Date().toISOString().slice(0,10)
+
+        const entry = {
+          date: new Date().toISOString().slice(0,10),
+          type: 'simulation',
+          ventureId: biz.id,
+          note: `Quarterly review (repeat). ${narrative.join(' ')}`,
+          xp: {}
+        }
+        state.journal.unshift(entry)
+
+        return {
+          narrative: narrative.join(' '),
+          xpGains: {},
+          taxImpact: calculateTaxPosition(biz),
+          wasRepeat: true
+        }
+      }
+
+      // Apply decisions (simplified but directionally real)
+      if (decisions.marketingPush) {
+        const lift = decisions.marketingPush * 0.7
+        m.monthlyRevenueRunRate = Math.round(m.monthlyRevenueRunRate * (1 + lift))
+        m.cac = Math.round(m.cac * (1 + (decisions.marketingPush * 0.4)))
+        narrative.push(`Marketing push of +${Math.round(decisions.marketingPush*100)}% drove revenue but increased CAC.`)
+        xpGains["Financial Fluency"] = 2
+      }
+      
+      if (decisions.priceChange) {
+        const elasticity = biz.assumptions.priceElasticity || -1.1
+        const volImpact = decisions.priceChange * elasticity * -0.01
+        m.avgRevenuePerCustomer = Math.round(m.avgRevenuePerCustomer * (1 + decisions.priceChange * 0.01))
+        m.monthlyRevenueRunRate = Math.round(m.monthlyRevenueRunRate * (1 + volImpact))
+        narrative.push(`Pricing adjustment of ${decisions.priceChange > 0 ? '+' : ''}${decisions.priceChange}% applied.`)
+        xpGains["Financial Fluency"] = (xpGains["Financial Fluency"] || 0) + 3
+      }
+      
+      if (decisions.hireContractor) {
+        m.monthlyBurn = Math.round((m.monthlyBurn || 4000) * 1.18)
+        if (!biz.tax) biz.tax = {}
+        biz.tax.contractor1099Count = (biz.tax.contractor1099Count || 0) + 1
+        narrative.push("Added contractor. Cash burn increased. 1099 implications now active.")
+        xpGains["Tax & Compliance Fluency"] = 4
+        xpGains["Execution Discipline"] = 1
+      }
+      
+      // Tax recalc after changes
+      const newTax = calculateTaxPosition(biz)
+      if (newTax.salesTaxRisk) {
+        narrative.push("Revenue trajectory now crosses economic nexus in an additional state — sales tax permit recommended before next quarter.")
+        xpGains["Tax & Compliance Fluency"] = (xpGains["Tax & Compliance Fluency"] || 0) + 2
+      }
+      
+      // Simple coherence bump from running the exercise (only on non-repeat reviews)
+      const coherence = calculateCoherenceScore(biz.canvas)
+      if (coherence > 70) xpGains["Strategic Clarity"] = 2
+
+      // Update journal
+      const entry = {
+        date: new Date().toISOString().slice(0,10),
+        type: 'simulation',
+        ventureId: biz.id,
+        note: `Quarterly review completed. ${narrative.join(' ')}`,
+        xp: xpGains
+      }
+      state.journal.unshift(entry)
+      
+      // Award XP (or reduced XP)
+      Object.entries(xpGains).forEach(([skill, pts]) => {
+        if (state.founder.competencies[skill] !== undefined) {
+          state.founder.competencies[skill] = Math.min(100, state.founder.competencies[skill] + pts)
+        }
+      })
+      
+      // Recalculate level
+      const totalComp = Object.values(state.founder.competencies).reduce((a,b)=>a+b,0)
+      state.founder.xp = Math.round(totalComp * 11.4)
+      state.founder.level = Math.floor(state.founder.xp / 1200) + 1
+      
+      biz.lastSimulated = new Date().toISOString().slice(0,10)
+      biz.lastReviewTimestamp = now
+      
+      return {
+        narrative: narrative.join(' '),
+        xpGains,
+        taxImpact: newTax,
+        wasRepeat: isRepeatReview
+      }
+    }
+
+    // --- STATE PERSISTENCE ---
+    function saveState() {
+      try {
+        localStorage.setItem('founders-workshop-state', JSON.stringify(state))
+      } catch (e) { console.warn('Could not persist state', e) }
+    }
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('founders-workshop-state')
+        if (saved) {
+          const parsed = JSON.parse(saved)
+          if (parsed.version === "0.1") {
+            state = parsed
+          }
+        }
+      } catch (e) {}
+      
+      // Seed rich pseudo data if nothing exists.
+      // The createFallbackExample() path (3 businesses, Arcane Press → Forge & Co. hierarchy) is now the automatic default
+      // so the plain-HTML family grouping on the Portfolio Bench is visible immediately with no extra actions.
+      if (!state.businesses || state.businesses.length === 0) {
+        state.businesses = createFallbackExample()
+        state.currentVentureId = state.businesses[0].id
+
+        // Reasonable demo founder progression (matches the rich seed intent)
+        state.founder = {
+          level: 5,
+          xp: 5200,
+          competencies: {
+            "Financial Fluency": 72,
+            "Customer Insight": 61,
+            "Systems & Leverage Design": 88,
+            "Strategic Clarity": 68,
+            "Execution Discipline": 79,
+            "Positioning & Narrative": 64,
+            "Tax & Compliance Fluency": 48
+          }
+        }
+
+        saveState()
+        renderAll()
+      }
+    }
+
+    function createFallbackExample() {
+      const now = new Date().toISOString().slice(0, 10)
+
+      // Business 1: Art + POD (closest to real world)
+      const arcanePress = {
+        id: "biz-arcane-press",
+        name: "Arcane Press",
+        thesis: "Fine art prints and POD merch from original paintings. Building direct-to-collector and event channels.",
+        stage: "Traction",
+        canvas: {
+          customerSegments: "Fantasy art collectors, comic & maker market attendees, online fantasy enthusiasts, small galleries.",
+          valuePropositions: "High-quality archival prints of original paintings + exclusive POD apparel with authentic artist voice.",
+          channels: "Local maker markets & comic cons, Etsy + own Shopify, Instagram + newsletter, direct booth sales.",
+          customerRelationships: "Personal booth interactions, email list with process stories, limited edition drops, custom commissions.",
+          revenueStreams: "Limited edition prints (high margin), POD apparel & merch (volume), original paintings (occasional), workshop tickets.",
+          keyResources: "Original paintings archive, high-res files, personal brand as illustrator, production workflows (ComfyUI + print partners).",
+          keyActivities: "Painting new work, colorway & mockup generation, market vending, customer service at events, content for social/newsletter.",
+          keyPartnerships: "Printful/Gelato for fulfillment, local frame shops, comic con organizers, fellow artists for collabs.",
+          costStructure: "Original art time, print samples & shipping, booth fees & travel, software subscriptions, packaging."
+        },
+        metrics: {
+          monthlyRevenueRunRate: 18500,
+          grossMarginPercent: 0.68,
+          cashOnHand: 41200,
+          activeCustomers: 142,
+          avgRevenuePerCustomer: 130,
+          monthlyBurn: 7200,
+          ltv: 680,
+          cac: 95,
+          churnRateMonthly: 0.04
+        },
+        tax: {
+          entityType: "SoleProp",
+          states: ["MN"],
+          salesTaxPermit: true,
+          nexusNotes: "Registered in MN. Watching WI and IL thresholds from event sales.",
+          homeOfficeSqFt: 240,
+          majorDeductionsYtd: ["software", "equipment", "travel", "home-office"],
+          contractor1099Count: 0,
+          estimatedQuarterlyTax: 2450
+        },
+        parentId: null,
+        hierarchyX: 120,
+        hierarchyY: 80,
+        assumptions: { priceElasticity: -0.9, marketingCACMultiplier: 1.1 },
+        lastSimulated: "2026-04-12",
+        lastReviewTimestamp: Date.now() - (1000 * 60 * 60 * 24 * 20),
+        history: [
+          { date: "2026-03-15", type: "simulation", ventureId: "biz-arcane-press", note: "Ran pricing test on new print line. LTV improved.", xp: { "Financial Fluency": 3 } },
+          { date: "2026-02-28", type: "decision", ventureId: "biz-arcane-press", note: "Booked three summer comic cons. Booth strategy locked." }
+        ]
+      }
+
+      // Business 2: Video Systems (high-volume creator production)
+      const velocitySystems = {
+        id: "biz-velocity-systems",
+        name: "Velocity Systems",
+        thesis: "High-volume video production systems and automation for creators and media companies.",
+        stage: "Scale",
+        canvas: {
+          customerSegments: "Mid-tier YouTubers, podcast networks, media companies needing repurposing at scale.",
+          valuePropositions: "Proven +35% throughput systems (Shorts Machine patterns) with motion, captions, and workflow automation.",
+          channels: "Referrals from existing clients, case studies on YouTube, conference talks, direct outreach to growing channels.",
+          customerRelationships: "Quarterly optimization calls, shared Notion dashboards, ongoing support retainers.",
+          revenueStreams: "One-time systems builds ($15-40k), monthly optimization retainers ($2-6k), licensing of pipeline templates.",
+          keyResources: "Battle-tested ComfyUI + editing pipelines, motion design library, deep understanding of creator economics.",
+          keyActivities: "Discovery audits, pipeline architecture, training & handoff, performance tracking, new tool R&D.",
+          keyPartnerships: "Editing talent on contract, tool vendors (Adobe, DaVinci, custom nodes), thumbnail artists.",
+          costStructure: "High-value founder time, contractor editors, cloud credits, software licenses, occasional travel."
+        },
+        metrics: {
+          monthlyRevenueRunRate: 48000,
+          grossMarginPercent: 0.61,
+          cashOnHand: 124000,
+          activeCustomers: 7,
+          avgRevenuePerCustomer: 6850,
+          monthlyBurn: 19500,
+          ltv: 28500,
+          cac: 4200,
+          churnRateMonthly: 0.025
+        },
+        tax: {
+          entityType: "LLCS",
+          states: ["MN", "WI"],
+          salesTaxPermit: false,
+          nexusNotes: "Service-based. Digital product licensing may trigger thresholds soon.",
+          homeOfficeSqFt: 180,
+          majorDeductionsYtd: ["software", "contractors", "education", "equipment"],
+          contractor1099Count: 2,
+          estimatedQuarterlyTax: 6800
+        },
+        parentId: null,
+        hierarchyX: 520,
+        hierarchyY: 80,
+        assumptions: { priceElasticity: -0.6, marketingCACMultiplier: 0.8 },
+        lastSimulated: "2026-05-01",
+        lastReviewTimestamp: Date.now() - (1000 * 60 * 60 * 24 * 12),
+        history: [
+          { date: "2026-04-20", type: "simulation", ventureId: "biz-velocity-systems", note: "Hired second contractor editor. Throughput up, margin slightly down.", xp: { "Execution Discipline": 3, "Tax & Compliance Fluency": 2 } }
+        ]
+      }
+
+      // Business 3: Future tooling product (aspirational)
+      const forgeCo = {
+        id: "biz-forge-co",
+        name: "Forge & Co.",
+        thesis: "AI-native creative tooling and workflow products for serious independent creators.",
+        stage: "Validation",
+        canvas: {
+          customerSegments: "Ambitious solo creators and small studios who are already power users of ComfyUI, Runway, etc.",
+          valuePropositions: "Opinionated, production-grade tools that turn chaotic generative workflows into reliable creative factories.",
+          channels: "YouTube case studies, Discord community, paid beta cohort, conference workshops.",
+          customerRelationships: "Private Discord, weekly office hours during beta, public changelog + roadmap.",
+          revenueStreams: "Paid beta subscriptions ($49/mo), eventual usage-based for heavy users, enterprise licensing for studios.",
+          keyResources: "Deep personal production experience, existing audience, proprietary evaluation harnesses and node libraries.",
+          keyActivities: "Building in public, user interviews, rapid iteration on core loops, documentation and education.",
+          keyPartnerships: "GPU cloud providers, other tool builders for integrations, early power users as advisors.",
+          costStructure: "Founder time, cloud inference costs, design/engineering contractors, marketing experiments."
+        },
+        metrics: {
+          monthlyRevenueRunRate: 3200,
+          grossMarginPercent: 0.82,
+          cashOnHand: 68000,
+          activeCustomers: 41,
+          avgRevenuePerCustomer: 78,
+          monthlyBurn: 14500,
+          ltv: 420,
+          cac: 185,
+          churnRateMonthly: 0.09
+        },
+        tax: {
+          entityType: "LLCS",
+          states: ["MN"],
+          salesTaxPermit: false,
+          nexusNotes: "SaaS product — monitoring economic nexus on subscription revenue.",
+          homeOfficeSqFt: 120,
+          majorDeductionsYtd: ["software", "cloud", "contractors"],
+          contractor1099Count: 1,
+          estimatedQuarterlyTax: 0
+        },
+        parentId: "biz-arcane-press",   // Demo: Forge & Co. is a sub-venture of Arcane Press
+        hierarchyX: 320,
+        hierarchyY: 320,
+        assumptions: { priceElasticity: -1.4, marketingCACMultiplier: 1.3 },
+        lastSimulated: "2026-05-10",
+        lastReviewTimestamp: Date.now() - (1000 * 60 * 60 * 24 * 5),
+        history: [
+          { date: "2026-05-05", type: "simulation", ventureId: "biz-forge-co", note: "Raised price 20%. Churn spiked temporarily but LTV projection improved.", xp: { "Financial Fluency": 4, "Strategic Clarity": 2 } }
+        ]
+      }
+
+      return [arcanePress, velocitySystems, forgeCo]
+    }
+
+    function exportState() {
+      const dataStr = JSON.stringify(state, null, 2)
+      const blob = new Blob([dataStr], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `founders-workshop-${new Date().toISOString().slice(0,10)}.json`
+      a.click()
+      URL.revokeObjectURL(url)
+      showToast("State exported successfully")
+    }
+
+    function importState(event) {
+      const file = event.target.files[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result)
+          if (imported.version && imported.businesses) {
+            state = imported
+            saveState()
+            renderAll()
+            showToast("State imported. Welcome back.")
+          } else {
+            showToast("Invalid file format")
+          }
+        } catch (err) {
+          showToast("Could not parse JSON file")
+        }
+      }
+      reader.readAsText(file)
+      event.target.value = ''
+    }
+
+    // --- RENDERING ---
+    function renderAll() {
+      renderGlobalProgress()
+      renderPortfolio()
+      renderVentureWorkspace()
+      renderSkillLedger()
+      renderCodex()
+      renderJournal()
+    }
+
+    function renderGlobalProgress() {
+      const level = state.founder.level
+      const xp = state.founder.xp
+      const prevLevelXP = (level - 1) * 1200
+      const nextLevelXP = level * 1200
+      const pct = Math.min(100, Math.round(((xp - prevLevelXP) / (nextLevelXP - prevLevelXP)) * 100))
+      document.getElementById('global-level').textContent = level
+      document.getElementById('global-xp').innerHTML =
+        `${xp.toLocaleString()} <span class="text-slate-500 text-xs">/ ${nextLevelXP} XP (to level ${level + 1})</span>`
+      const bar = document.getElementById('global-xp-bar')
+      if (bar) bar.style.width = pct + '%'
+    }
+
+    // ─── PORTFOLIO DIAGRAM ENGINE ─────────────────────────────────────────────
+    // Cards are nodes, SVG paths are edges. Two-pass tree layout for clean
+    // non-overlapping positions regardless of depth or branching factor.
+
+    const CARD_W  = 260   // card width (px)
+    const CARD_H  = 130   // card height (px) — fixed so layout math is stable
+    const H_GAP   = 48    // horizontal gap between sibling subtrees
+    const V_GAP   = 84    // vertical gap between depth levels
+    const SVG_NS  = 'http://www.w3.org/2000/svg'
+
+    function _svgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag)
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)))
+      return el
+    }
+
+    // Bottom-up: compute the total pixel width a subtree needs
+    function subtreeWidth(biz) {
+      const children = getVentureChildren(biz.id)
+      if (children.length === 0) return CARD_W
+      const childrenTotal = children.reduce((sum, c) => sum + subtreeWidth(c), 0)
+      return Math.max(CARD_W, childrenTotal + (children.length - 1) * H_GAP)
+    }
+
+    // Top-down: assign absolute (x, y) to every venture in the tree
+    function assignPositions(biz, leftX, depth, positions) {
+      const sw = subtreeWidth(biz)
+      const cardX = leftX + (sw - CARD_W) / 2   // center card over its subtree
+      positions.set(biz.id, { x: Math.round(cardX), y: depth * (CARD_H + V_GAP) })
+
+      const children = getVentureChildren(biz.id)
+      let childLeft = leftX
+      children.forEach(child => {
+        assignPositions(child, childLeft, depth + 1, positions)
+        childLeft += subtreeWidth(child) + H_GAP
+      })
+    }
+
+    function computeLayout() {
+      const positions = new Map()
+      const roots = getVentureChildren(null)
+      let rootLeft = 0
+      roots.forEach(root => {
+        assignPositions(root, rootLeft, 0, positions)
+        rootLeft += subtreeWidth(root) + H_GAP * 2   // extra gap between root trees
+      })
+      return positions
+    }
+
+    function drawConnections(svg, positions) {
+      svg.innerHTML = ''
+      const ls = { stroke: '#b4ff39', 'stroke-width': '2.5', 'stroke-linecap': 'round' }
+
+      state.businesses.forEach(biz => {
+        const children = getVentureChildren(biz.id)
+        if (children.length === 0) return
+        const pos = positions.get(biz.id)
+        if (!pos) return
+
+        const parentCX = pos.x + CARD_W / 2
+        const parentExitY = pos.y + CARD_H          // bottom-center of parent card
+        const branchY = parentExitY + V_GAP / 2     // midpoint — where horiz line sits
+
+        const childCXs = children
+          .map(c => positions.get(c.id))
+          .filter(Boolean)
+          .map(p => p.x + CARD_W / 2)
+
+        if (childCXs.length === 0) return
+
+        const childEntryY = positions.get(children[0].id).y   // top of child row
+
+        // Stem: parent bottom-center → branch line
+        svg.appendChild(_svgEl('line', { x1: parentCX, y1: parentExitY, x2: parentCX, y2: branchY, ...ls }))
+
+        // Horizontal branch spanning all children
+        const minCX = Math.min(...childCXs)
+        const maxCX = Math.max(...childCXs)
+        if (childCXs.length > 1) {
+          svg.appendChild(_svgEl('line', { x1: minCX, y1: branchY, x2: maxCX, y2: branchY, ...ls }))
+        }
+
+        // Drop from branch to each child top-center
+        childCXs.forEach(cx => {
+          svg.appendChild(_svgEl('line', { x1: cx, y1: branchY, x2: cx, y2: childEntryY, ...ls }))
+          svg.appendChild(_svgEl('circle', { cx, cy: childEntryY, r: 4, fill: '#b4ff39', 'fill-opacity': 0.9 }))
+        })
+
+        // Exit dot on parent
+        svg.appendChild(_svgEl('circle', { cx: parentCX, cy: parentExitY, r: 4, fill: '#b4ff39', 'fill-opacity': 0.9 }))
+      })
+    }
+
+    function renderPortfolio() {
+      const grid       = document.getElementById('venture-grid')
+      const cardsLayer = document.getElementById('portfolio-cards')
+      const svg        = document.getElementById('portfolio-connections')
+
+      if (!cardsLayer || !svg) return renderPortfolioBasic()
+
+      cardsLayer.innerHTML = ''
+      svg.innerHTML = ''
+
+      // Drop on empty background → detach to top-level.
+      // Both grid AND cardsLayer need handlers: cardsLayer is absolutely positioned
+      // on top of grid, so empty-space drops land on cardsLayer first. Some browsers
+      // won't fire 'drop' unless preventDefault was called on the direct target element.
+      const detachDrop = e => {
+        e.preventDefault()
+        setVentureParent(e.dataTransfer.getData('text/plain'), null)
+      }
+      grid.ondragover      = e => e.preventDefault()
+      grid.ondrop          = detachDrop
+      cardsLayer.ondragover = e => e.preventDefault()
+      cardsLayer.ondrop     = detachDrop
+
+      if (state.businesses.length === 0) {
+        cardsLayer.style.position = 'relative'
+        cardsLayer.innerHTML = '<div class="text-slate-400 text-sm py-20 text-center">No ventures yet — click + New Venture to start.</div>'
+        document.getElementById('portfolio-summary').textContent = '0 ventures'
+        return
+      }
+
+      const positions = computeLayout()
+
+      // Canvas size from the furthest card extents
+      let maxX = 0, maxY = 0
+      positions.forEach(({ x, y }) => {
+        maxX = Math.max(maxX, x + CARD_W)
+        maxY = Math.max(maxY, y + CARD_H)
+      })
+      const canvasW = maxX + H_GAP
+      const canvasH = maxY + V_GAP
+
+      grid.style.minHeight = canvasH + 'px'
+      svg.setAttribute('width',  canvasW)
+      svg.setAttribute('height', canvasH)
+      cardsLayer.style.position = 'absolute'
+      cardsLayer.style.top  = '0'
+      cardsLayer.style.left = '0'
+      cardsLayer.style.width  = canvasW + 'px'
+      cardsLayer.style.height = canvasH + 'px'
+
+      // Place cards at computed positions
+      positions.forEach((pos, id) => {
+        const biz = state.businesses.find(b => b.id === id)
+        if (!biz) return
+        const card = createFullVentureCard(biz)
+        card.style.position   = 'absolute'
+        card.style.left       = pos.x + 'px'
+        card.style.top        = pos.y + 'px'
+        card.style.width      = CARD_W + 'px'
+        card.style.height     = CARD_H + 'px'
+        card.style.overflow   = 'hidden'
+        card.style.boxSizing  = 'border-box'
+        cardsLayer.appendChild(card)
+      })
+
+      // Draw SVG paths (next frame ensures card positions are committed)
+      requestAnimationFrame(() => drawConnections(svg, positions))
+
+      // Summary bar
+      let totalCash = 0, totalRunway = 0
+      state.businesses.forEach(b => {
+        totalCash    += b.metrics.cashOnHand || 0
+        totalRunway  += calculateRunway(b.metrics.cashOnHand, b.metrics.monthlyBurn)
+      })
+      const avgRunway = state.businesses.length
+        ? (totalRunway / state.businesses.length).toFixed(1) : 0
+      document.getElementById('portfolio-summary').innerHTML =
+        `${state.businesses.length} ventures • $${(totalCash / 1000).toFixed(0)}k total cash • ${avgRunway} wks avg runway`
+    }
+
+    // Fallback for when #portfolio-cards / #portfolio-connections are missing
+    function renderPortfolioBasic() {
+      const container = document.getElementById('venture-grid')
+      if (!container) return
+      container.innerHTML = ''
+      container.style.position = ''
+      const g = document.createElement('div')
+      g.className = 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4'
+      state.businesses.forEach(biz => g.appendChild(createFullVentureCard(biz)))
+      container.appendChild(g)
+    }
+
+    function createFullVentureCard(biz) {
+      const coherence = calculateCoherenceScore(biz.canvas)
+      const runway = calculateRunway(biz.metrics.cashOnHand, biz.metrics.monthlyBurn)
+
+      const card = document.createElement('div')
+      card.className = `executive-panel rounded-sm p-4 cursor-grab venture-card text-sm ${state.currentVentureId === biz.id ? 'ring-1 ring-[#b4ff39]/50' : ''}`
+
+      card.draggable = true
+      card.dataset.id = biz.id
+
+      card.innerHTML = `
+        <div class="flex justify-between">
+          <div>
+            <div class="font-semibold">${escapeHtml(biz.name)}</div>
+            <div class="text-[10px] text-slate-400">${biz.stage}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400">COH</div>
+            <div class="font-display text-2xl leading-none text-[#b4ff39]">${coherence}</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-400 mt-1 line-clamp-1">${escapeHtml(biz.thesis)}</div>
+        <div class="flex justify-between text-[10px] mt-2 text-slate-400">
+          <span>$${(biz.metrics.cashOnHand/1000).toFixed(0)}k</span>
+          <span>${runway}w runway</span>
+        </div>
+      `
+
+      // Drag & drop handlers
+      card.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', biz.id)
+        card.style.opacity = '0.5'
+      })
+      card.addEventListener('dragend', () => card.style.opacity = '1')
+      card.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation() })
+      card.addEventListener('drop', e => {
+        e.preventDefault()
+        e.stopPropagation()
+        const dragged = e.dataTransfer.getData('text/plain')
+        if (dragged !== biz.id) setVentureParent(dragged, biz.id)
+      })
+      card.onclick = () => openVenture(biz.id)
+
+      return card
+    }
+
+
+
+
+
+    function openVenture(id) {
+      state.currentVentureId = id
+      navigateTo('venture')
+      renderVentureWorkspace()
+    }
+
+    function removeVenture(id) {
+      if (!confirm("Remove this venture? Children will be moved to the top level.")) return
+
+      // Reparent any children to root
+      state.businesses.forEach(b => {
+        if (b.parentId === id) b.parentId = null
+      })
+
+      state.businesses = state.businesses.filter(b => b.id !== id)
+
+      // If we deleted the current venture, select another one
+      if (state.currentVentureId === id) {
+        state.currentVentureId = state.businesses.length > 0 ? state.businesses[0].id : null
+      }
+
+      saveState()
+      renderAll()
+    }
+
+    function getVentureChildren(parentId) {
+      return state.businesses.filter(b => (b.parentId || null) === (parentId || null))
+    }
+
+    function wouldCreateCycle(draggedId, newParentId) {
+      let current = newParentId
+      while (current) {
+        if (current === draggedId) return true
+        const parent = state.businesses.find(b => b.id === current)
+        current = parent ? parent.parentId : null
+      }
+      return false
+    }
+
+    function setVentureParent(draggedId, newParentId) {
+      if (draggedId === newParentId) return
+      if (wouldCreateCycle(draggedId, newParentId)) {
+        alert("Cannot make a venture a sub-venture of its own descendant.")
+        return
+      }
+
+      const dragged = state.businesses.find(b => b.id === draggedId)
+      if (!dragged) return
+
+      dragged.parentId = newParentId || null
+
+      // No reordering of the master array — preserves stable visual order across attach/detach cycles
+      // so family groups don't jump around and detach feels clean.
+      saveState()
+      renderPortfolio()
+    }
+
+    let currentProjectionData = []
+
+    function renderVentureWorkspace() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) {
+        document.getElementById('view-venture').classList.add('hidden')
+        return
+      }
+      document.getElementById('view-venture').classList.remove('hidden')
+      
+      // Header
+      const header = document.getElementById('venture-header')
+      header.innerHTML = `
+        <div>
+          <div class="font-semibold text-2xl tracking-tighter">${escapeHtml(biz.name)}</div>
+          <div class="text-xs text-slate-400">${escapeHtml(biz.stage)} • ${escapeHtml(biz.tax?.entityType || 'SoleProp')} • Coherence ${calculateCoherenceScore(biz.canvas)}</div>
+        </div>
+      `
+      
+      // Render current tab
+      renderCurrentVentureTab(biz)
+    }
+
+    function renderCurrentVentureTab(biz) {
+      const tab = state.currentVentureTab || 'blueprint'
+      
+      // Proactively clean up the Chart.js instance when leaving the Instruments tab
+      const instrumentsTab = document.getElementById('tab-instruments')
+      if (instrumentsTab && instrumentsTab.classList.contains('hidden') === false) {
+        const canvas = document.getElementById('projection-chart')
+        if (canvas) {
+          const existing = Chart.getChart(canvas)
+          if (existing) existing.destroy()
+        }
+        if (projectionChart) {
+          projectionChart.destroy()
+          projectionChart = null
+        }
+      }
+      
+      // Hide all tabs
+      document.getElementById('tab-blueprint').classList.add('hidden')
+      document.getElementById('tab-instruments').classList.add('hidden')
+      document.getElementById('tab-infrastructure').classList.add('hidden')
+      document.getElementById('tab-tax').classList.add('hidden')
+      
+      // Update nav styles
+      document.querySelectorAll('.venture-tab').forEach(el => {
+        el.classList.remove('border-[#b4ff39]', 'text-white')
+        el.classList.add('text-slate-400')
+        if (el.dataset.tab === tab) {
+          el.classList.add('border-[#b4ff39]', 'text-white')
+          el.classList.remove('text-slate-400')
+        }
+      })
+      
+      if (tab === 'blueprint') {
+        document.getElementById('tab-blueprint').classList.remove('hidden')
+        renderCanvas(biz)
+      } else if (tab === 'instruments') {
+        document.getElementById('tab-instruments').classList.remove('hidden')
+        renderInstruments(biz)
+        
+        // Extra safety: force the projection chart to render after layout
+        setTimeout(() => {
+          const canvas = document.getElementById('projection-chart')
+          if (canvas && projectionChart) {
+            projectionChart.resize()
+          } else if (canvas && currentProjectionData) {
+            // If chart was destroyed, recreate it
+            renderProjectionChart(currentProjectionData)
+          }
+        }, 50)
+      } else if (tab === 'infrastructure') {
+        document.getElementById('tab-infrastructure').classList.remove('hidden')
+        renderInfrastructureBuilder(biz)
+      } else if (tab === 'tax') {
+        document.getElementById('tab-tax').classList.remove('hidden')
+        renderTaxCompliance(biz)
+      }
+    }
+
+    function switchVentureTab(tab) {
+      state.currentVentureTab = tab
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (biz) renderCurrentVentureTab(biz)
+    }
+
+    function renderCanvas(biz) {
+      const grid = document.getElementById('canvas-grid')
+      grid.innerHTML = ''
+      
+      const blocks = [
+        { key: 'customerSegments', label: 'Customer Segments' },
+        { key: 'valuePropositions', label: 'Value Propositions' },
+        { key: 'channels', label: 'Channels' },
+        { key: 'customerRelationships', label: 'Customer Relationships' },
+        { key: 'revenueStreams', label: 'Revenue Streams' },
+        { key: 'keyResources', label: 'Key Resources' },
+        { key: 'keyActivities', label: 'Key Activities' },
+        { key: 'keyPartnerships', label: 'Key Partnerships' },
+        { key: 'costStructure', label: 'Cost Structure' }
+      ]
+      
+      blocks.forEach(block => {
+        const div = document.createElement('div')
+        div.className = `canvas-block rounded-sm p-3 flex flex-col min-h-[118px]`
+        div.innerHTML = `
+          <div class="text-xs font-semibold text-[#b4ff39] mb-1">${block.label}</div>
+          <textarea class="flex-1 bg-transparent text-sm resize-y min-h-[68px] outline-none" 
+                    onchange="updateCanvasBlock('${block.key}', this.value)">${biz.canvas[block.key] || ''}</textarea>
+        `
+        grid.appendChild(div)
+      })
+      
+      // Coherence
+      const score = calculateCoherenceScore(biz.canvas)
+      document.getElementById('coherence-score').textContent = score
+    }
+
+    function updateCanvasBlock(key, value) {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+      biz.canvas[key] = value
+      saveState()
+      
+      // Live update coherence
+      const newScore = calculateCoherenceScore(biz.canvas)
+      document.getElementById('coherence-score').textContent = newScore
+      
+      // Also refresh instruments if visible
+      if (!document.getElementById('tab-instruments').classList.contains('hidden')) {
+        renderInstruments(biz)
+      }
+    }
+
+    function renderInstruments(biz) {
+      const m = biz.metrics
+      const ue = calculateUnitEconomics(m)
+      const runway = calculateRunway(m.cashOnHand, m.monthlyBurn)
+      
+      populateMetricsEditor(biz) // keep the direct editor in sync
+      
+      document.getElementById('metric-revenue').textContent = '$' + m.monthlyRevenueRunRate.toLocaleString()
+      document.getElementById('metric-cash').textContent = '$' + m.cashOnHand.toLocaleString()
+      document.getElementById('metric-runway').textContent = `${runway} weeks runway`
+      document.getElementById('metric-gm').textContent = Math.round((m.grossMarginPercent || 0.65) * 100) + '%'
+      document.getElementById('metric-ltvcac').textContent = ue.ltvCacRatio + '×'
+      
+      // Only render the heavy Chart.js projection when the Instruments tab is actually visible.
+      // We use requestAnimationFrame to ensure the tab has finished its layout pass
+      // before we create/replace the canvas. This eliminates most double-creation races.
+      const instrumentsTab = document.getElementById('tab-instruments')
+      if (instrumentsTab && !instrumentsTab.classList.contains('hidden')) {
+        currentProjectionData = projectFinancials(biz, 12)
+        
+        requestAnimationFrame(() => {
+          renderProjectionChart(currentProjectionData)
+        })
+      }
+    }
+
+    function renderProjectionChart(data) {
+      const canvas = document.getElementById('projection-chart')
+      if (!canvas) {
+        console.warn('[Founders Workshop] Projection canvas not found')
+        return
+      }
+
+      // Ensure the canvas has dimensions (important after tab switches and glassmorphic changes)
+      const container = canvas.parentElement
+      if (container && container.offsetHeight < 50) {
+        container.style.height = '260px'
+      }
+
+      // Clean up any previous Chart.js instance
+      const existing = Chart.getChart(canvas)
+      if (existing) existing.destroy()
+      if (projectionChart) {
+        projectionChart.destroy()
+        projectionChart = null
+      }
+
+      const accentColor = '#b4ff39'
+
+      try {
+        projectionChart = new Chart(canvas, {
+          type: 'line',
+          data: {
+            labels: data.map(d => `M${d.month}`),
+            datasets: [{
+              label: 'Projected Cash',
+              data: data.map(d => d.cash),
+              borderColor: accentColor,
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: false,
+              pointRadius: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: '#262626' }, ticks: { color: '#71717a', font: { size: 10 } } },
+              y: { grid: { color: '#262626' }, ticks: { color: '#71717a', font: { size: 10 }, callback: v => '$' + (v/1000) + 'k' } }
+            }
+          }
+        })
+
+        // Force a resize after creation (helps with some layout timing issues)
+        setTimeout(() => {
+          if (projectionChart) projectionChart.resize()
+        }, 10)
+
+        console.log('[Founders Workshop] Projection chart rendered successfully')
+      } catch (err) {
+        console.error('[Founders Workshop] Failed to render projection chart:', err)
+      }
+    }
+
+    function updateWhatIfPreview() {
+      // Simple live preview numbers (does not mutate state)
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+      
+      const priceDelta = parseFloat(document.getElementById('price-slider').value) || 0
+      const mktDelta = parseFloat(document.getElementById('marketing-slider').value) || 0
+      const volDelta = parseFloat(document.getElementById('volume-slider').value) || 0
+      
+      document.getElementById('price-val').textContent = (priceDelta > 0 ? '+' : '') + priceDelta + '%'
+      document.getElementById('marketing-val').textContent = (mktDelta > 0 ? '+' : '') + mktDelta + '%'
+      document.getElementById('volume-val').textContent = (volDelta > 0 ? '+' : '') + volDelta + '%'
+    }
+
+    function updateCoreMetricsFromEditor() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+
+      const rev = parseFloat(document.getElementById('edit-revenue').value)
+      const cash = parseFloat(document.getElementById('edit-cash').value)
+      const burn = parseFloat(document.getElementById('edit-burn').value)
+      const gm = parseFloat(document.getElementById('edit-gm').value)
+      const customers = parseFloat(document.getElementById('edit-customers').value)
+      const cac = parseFloat(document.getElementById('edit-cac').value)
+
+      if (!isNaN(rev)) biz.metrics.monthlyRevenueRunRate = rev
+      if (!isNaN(cash)) biz.metrics.cashOnHand = cash
+      if (!isNaN(burn)) biz.metrics.monthlyBurn = burn
+      if (!isNaN(gm)) biz.metrics.grossMarginPercent = gm
+      if (!isNaN(customers)) biz.metrics.activeCustomers = customers
+      if (!isNaN(cac)) biz.metrics.cac = cac
+
+      saveState()
+
+      // Update display cards directly — do NOT call renderVentureWorkspace/renderInstruments
+      // because populateMetricsEditor() inside would reset the input values mid-typing.
+      const m = biz.metrics
+      const ue = calculateUnitEconomics(m)
+      const runway = calculateRunway(m.cashOnHand, m.monthlyBurn)
+      document.getElementById('metric-revenue').textContent = '$' + m.monthlyRevenueRunRate.toLocaleString()
+      document.getElementById('metric-cash').textContent = '$' + m.cashOnHand.toLocaleString()
+      document.getElementById('metric-runway').textContent = `${runway} weeks runway`
+      document.getElementById('metric-gm').textContent = Math.round((m.grossMarginPercent || 0.65) * 100) + '%'
+      document.getElementById('metric-ltvcac').textContent = ue.ltvCacRatio + '×'
+      currentProjectionData = projectFinancials(biz, 12)
+      requestAnimationFrame(() => renderProjectionChart(currentProjectionData))
+    }
+
+    // Populate the direct metrics editor when Instruments tab is shown
+    function populateMetricsEditor(biz) {
+      if (!biz || !biz.metrics) return
+      const m = biz.metrics
+      const set = (id, val) => {
+        const el = document.getElementById(id)
+        if (el) el.value = val
+      }
+      set('edit-revenue', m.monthlyRevenueRunRate || 0)
+      set('edit-cash', m.cashOnHand || 0)
+      set('edit-burn', m.monthlyBurn || 0)
+      set('edit-gm', m.grossMarginPercent || 0)
+      set('edit-customers', m.activeCustomers || 0)
+      set('edit-cac', m.cac || 0)
+    }
+
+    function applyWhatIfToMetrics() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+      
+      const priceDelta = parseFloat(document.getElementById('price-slider').value) || 0
+      const mktDelta = parseFloat(document.getElementById('marketing-slider').value) || 0
+      
+      const elasticity = biz.assumptions.priceElasticity || -1.2
+      
+      biz.metrics.avgRevenuePerCustomer = Math.round(biz.metrics.avgRevenuePerCustomer * (1 + priceDelta * 0.01))
+      const volImpact = priceDelta * elasticity * -0.01
+      biz.metrics.monthlyRevenueRunRate = Math.round(biz.metrics.monthlyRevenueRunRate * (1 + volImpact + (mktDelta * 0.006)))
+      
+      saveState()
+      renderInstruments(biz)
+      showToast("What-if applied and saved. Edit Core Metrics above to undo.")
+    }
+
+    // --- NEW INFRASTRUCTURE BUILDER ---
+    function renderInfrastructureBuilder(biz) {
+      if (!biz.infrastructure) biz.infrastructure = []
+
+      const list = document.getElementById('infrastructure-list')
+      if (!list) return
+      list.innerHTML = ''
+
+      let monthlyTotal = 0
+      let oneTimeTotal = 0
+
+      if (biz.infrastructure.length === 0) {
+        list.innerHTML = `<div class="text-sm text-slate-400 py-4 text-center">No infrastructure items yet. Click "Add Asset" to start building.</div>`
+      } else {
+        biz.infrastructure.forEach((item, index) => {
+          monthlyTotal += item.monthlyCost || 0
+          oneTimeTotal += item.oneTimeCost || 0
+
+          const div = document.createElement('div')
+          div.className = 'flex justify-between items-center bg-black/30 border border-white/10 rounded-sm px-3 py-2 text-sm'
+          div.innerHTML = `
+            <div class="flex-1">
+              <div class="font-medium">${escapeHtml(item.name)}</div>
+              <div class="text-xs text-slate-400">${escapeHtml(item.category || 'Other')} • ${escapeHtml(item.notes || '')}</div>
+            </div>
+            <div class="text-right mr-3">
+              ${item.monthlyCost ? `<div class="text-[#b4ff39]">$${item.monthlyCost}/mo</div>` : ''}
+              ${item.oneTimeCost ? `<div class="text-xs text-slate-400">One-time: $${item.oneTimeCost}</div>` : ''}
+            </div>
+            <button onclick="deleteInfrastructureItem('${biz.id}', ${index})" class="text-red-400 hover:text-red-500 px-2">×</button>
+          `
+          list.appendChild(div)
+        })
+      }
+
+      // Update summary numbers
+      const monthlyEl = document.getElementById('infra-monthly-total')
+      const oneTimeEl = document.getElementById('infra-onetime-total')
+      const percentEl = document.getElementById('infra-burn-percent')
+
+      if (monthlyEl) monthlyEl.textContent = '$' + monthlyTotal.toLocaleString()
+      if (oneTimeEl) oneTimeEl.textContent = '$' + oneTimeTotal.toLocaleString()
+
+      const burn = biz.metrics?.monthlyBurn || 1
+      const percent = burn > 0 ? Math.round((monthlyTotal / burn) * 100) : 0
+      if (percentEl) percentEl.textContent = percent + '%'
+    }
+
+    function showAddInfrastructureModal() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+
+      const name = prompt("Asset name (e.g. 'Home Office Desk Setup', 'Adobe Creative Cloud', 'Part-time Editor')")
+      if (!name) return
+
+      const category = prompt("Category (Physical / Software / Contractor / Other)", "Other") || "Other"
+      const monthly = parseFloat(prompt("Monthly recurring cost (enter 0 if none)", "0")) || 0
+      const oneTime = parseFloat(prompt("One-time / capital cost (enter 0 if none)", "0")) || 0
+      const notes = prompt("Notes (optional)", "") || ""
+
+      if (!biz.infrastructure) biz.infrastructure = []
+
+      biz.infrastructure.push({
+        name: name.trim(),
+        category: category.trim(),
+        monthlyCost: monthly,
+        oneTimeCost: oneTime,
+        notes: notes.trim()
+      })
+
+      saveState()
+      renderInfrastructureBuilder(biz)
+    }
+
+    function deleteInfrastructureItem(ventureId, index) {
+      const biz = state.businesses.find(b => b.id === ventureId)
+      if (!biz || !biz.infrastructure) return
+
+      if (!confirm("Remove this infrastructure item?")) return
+
+      biz.infrastructure.splice(index, 1)
+      saveState()
+      renderInfrastructureBuilder(biz)
+    }
+
+    // --- TAX & COMPLIANCE (separated) ---
+    function renderTaxCompliance(biz) {
+      const t = biz.tax || {}
+      
+      // These elements now live in the new Tax tab
+      const entityEl = document.getElementById('tax-entity')
+      const statesEl = document.getElementById('tax-states')
+      const permitEl = document.getElementById('tax-permit')
+      const quarterlyEl = document.getElementById('tax-quarterly')
+      const homeEl = document.getElementById('tax-homeoffice')
+      const contractorsEl = document.getElementById('tax-contractors')
+
+      if (entityEl) entityEl.value = t.entityType || 'SoleProp'
+      if (statesEl) statesEl.value = (t.states || ['MN']).join(', ')
+      if (permitEl) permitEl.checked = !!t.salesTaxPermit
+      if (quarterlyEl) quarterlyEl.value = t.estimatedQuarterlyTax || 1200
+      if (homeEl) homeEl.value = t.homeOfficeSqFt || 120
+      if (contractorsEl) contractorsEl.value = t.contractor1099Count || 0
+      
+      // Deduction pills
+      const pills = document.getElementById('deduction-pills')
+      if (pills) {
+        pills.innerHTML = ''
+        const possible = ['software', 'equipment', 'education', 'home-office', 'contractors', 'travel']
+        const active = t.majorDeductionsYtd || []
+        
+        possible.forEach(cat => {
+          const pill = document.createElement('div')
+          pill.className = `text-xs px-3 py-1 rounded-sm cursor-pointer border ${active.includes(cat) ? 'bg-[#b4ff39]/10 border-[#b4ff39] text-[#b4ff39]' : 'bg-slate-800 border-slate-600 text-slate-400'}`
+          pill.textContent = cat
+          pill.onclick = () => {
+            const idx = active.indexOf(cat)
+            if (idx > -1) active.splice(idx, 1)
+            else active.push(cat)
+            t.majorDeductionsYtd = active
+            saveState()
+            renderTaxCompliance(biz)
+          }
+          pills.appendChild(pill)
+        })
+      }
+      
+      // Contractor warning
+      const warn = document.getElementById('contractor-warning')
+      if (warn) {
+        if ((t.contractor1099Count || 0) > 0) {
+          warn.textContent = "Remember to issue 1099-NEC forms for payments over $600."
+        } else {
+          warn.textContent = ""
+        }
+      }
+    }
+
+    function updateTaxProfile() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+      
+      if (!biz.tax) biz.tax = {}
+      
+      biz.tax.entityType = document.getElementById('tax-entity').value
+      biz.tax.states = document.getElementById('tax-states').value.split(',').map(s => s.trim()).filter(Boolean)
+      biz.tax.salesTaxPermit = document.getElementById('tax-permit').checked
+      biz.tax.estimatedQuarterlyTax = parseInt(document.getElementById('tax-quarterly').value) || 0
+      biz.tax.homeOfficeSqFt = parseInt(document.getElementById('tax-homeoffice').value) || 0
+      biz.tax.contractor1099Count = parseInt(document.getElementById('tax-contractors').value) || 0
+      
+      saveState()
+      
+      // Refresh instruments if visible
+      if (!document.getElementById('tab-instruments').classList.contains('hidden')) {
+        renderInstruments(biz)
+      }
+    }
+
+    // --- SKILL LEDGER ---
+    function renderSkillLedger() {
+      const container = document.getElementById('competency-list')
+      container.innerHTML = ''
+      
+      Object.entries(state.founder.competencies).forEach(([skill, val]) => {
+        const row = document.createElement('div')
+        row.className = 'flex items-center gap-3'
+        row.innerHTML = `
+          <div class="w-40 text-sm shrink-0">${skill}</div>
+          <div class="flex-1 h-2.5 bg-slate-800 rounded overflow-hidden">
+            <div class="h-2.5 rounded bg-gradient-to-r from-[#b4ff39] to-[#9ee32e]" style="width: ${val}%"></div>
+          </div>
+          <div class="w-8 text-right font-mono text-xs text-[#b4ff39]">${val}</div>
+        `
+        container.appendChild(row)
+      })
+      
+      const milestones = document.getElementById('milestone-list')
+      milestones.innerHTML = state.journal
+        .filter(e => e.xp && Object.keys(e.xp).length > 0)
+        .slice(0, 5)
+        .map(e => `<div class="text-xs">• ${escapeHtml(e.note.substring(0, 95))}...</div>`)
+        .join('') || '<div class="text-xs text-slate-500">Complete your first quarterly review to see milestones.</div>'
+    }
+
+    // --- CODEX ---
+    const CODEX = [
+      {
+        id: 'canvas',
+        title: "Business Model Canvas",
+        category: "Strategy",
+        summary: "9-block framework for describing, designing, and inventing business models.",
+        detail: "Focus on the relationships between blocks. Revenue must connect to Value Props and Customer Segments. Channels must reach the segments you claim.",
+        apply: "Open the Blueprint tab and strengthen the weakest two blocks."
+      },
+      {
+        id: 'unit-econ',
+        title: "Unit Economics",
+        category: "Finance",
+        summary: "LTV, CAC, contribution margin, payback period. The language of sustainable growth.",
+        detail: "LTV > 3× CAC is a strong signal for most service/creative businesses. Payback under 12 months dramatically de-risks cash flow.",
+        apply: "Go to Instruments and adjust your CAC or ARPU to see the ratio move in real time."
+      },
+      {
+        id: 'tax-nexus',
+        title: "Sales Tax Nexus (US)",
+        category: "Tax & Compliance",
+        summary: "Economic or physical presence that triggers sales tax collection obligations in a state.",
+        detail: "For digital goods and services, thresholds are often $100k in sales or 200 transactions. MN and WI both enforce economic nexus aggressively.",
+        apply: "Go to the Tax & Compliance tab. If your revenue is growing, model what happens when you cross the threshold without a permit."
+      },
+      {
+        id: 'estimated-taxes',
+        title: "Quarterly Estimated Taxes",
+        category: "Tax & Compliance",
+        summary: "Solopreneurs and pass-through entities must usually pay taxes in four installments throughout the year.",
+        detail: "Underpayment penalties are real. The Workshop models a baseline quarterly obligation so you can see the cash impact before April surprises you.",
+        apply: "Update your entity type and quarterly payment amount in the Infrastructure tab, then run a Forge simulation to see the quarterly cash hits."
+      },
+      {
+        id: '1099-contractors',
+        title: "1099 Contractor Rules",
+        category: "Tax & Compliance",
+        summary: "If you pay a contractor $600+ in a calendar year, you are generally required to issue Form 1099-NEC.",
+        detail: "This is one of the most common oversights among creative founders. The Workshop tracks your 1099 count and surfaces the requirement.",
+        apply: "In Infrastructure, increase your contractor count and watch the warning + tax modeling adjust."
+      }
+    ]
+
+    function renderCodex(filter = '') {
+      const grid = document.getElementById('codex-grid')
+      grid.innerHTML = ''
+      
+      const q = filter.toLowerCase()
+      const filtered = CODEX.filter(c => 
+        c.title.toLowerCase().includes(q) || 
+        c.category.toLowerCase().includes(q) || 
+        c.summary.toLowerCase().includes(q)
+      )
+      
+      filtered.forEach(entry => {
+        const card = document.createElement('div')
+        card.className = 'executive-panel rounded-sm p-5'
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="font-semibold">${entry.title}</div>
+            <div class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">${entry.category}</div>
+          </div>
+          <div class="text-sm text-slate-300 mt-2">${entry.summary}</div>
+          <div class="text-xs text-slate-400 mt-3">${entry.detail}</div>
+          <button onclick="applyCodexEntry('${entry.id}')" 
+                  class="mt-4 text-xs px-4 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-sm">Apply to Current Venture</button>
+        `
+        grid.appendChild(card)
+      })
+    }
+
+    function filterCodex() {
+      const q = document.getElementById('codex-search').value
+      renderCodex(q)
+    }
+
+    function applyCodexEntry(id) {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) {
+        showToast("Open a venture first")
+        return
+      }
+      
+      navigateTo('venture')
+      if (id === 'canvas' || id === 'unit-econ') {
+        switchVentureTab('blueprint')
+      } else if (id === 'tax-nexus' || id === 'estimated-taxes' || id === '1099-contractors') {
+        switchVentureTab('tax')
+      }
+      showToast("Focus moved to the relevant section. Make the real change now.")
+    }
+
+    // --- JOURNAL ---
+    function renderJournal() {
+      const list = document.getElementById('journal-list')
+      list.innerHTML = ''
+      
+      if (state.journal.length === 0) {
+        list.innerHTML = `<div class="text-slate-400 text-sm">No entries yet. Run your first quarterly review in the Forge to generate history.</div>`
+        return
+      }
+      
+      state.journal.slice(0, 12).forEach(entry => {
+        const div = document.createElement('div')
+        div.className = 'border-l-2 border-slate-600 pl-3 py-1'
+        div.innerHTML = `
+          <div class="flex gap-2 text-xs text-slate-400">
+            <span>${escapeHtml(entry.date)}</span>
+            <span class="uppercase tracking-widest">${escapeHtml(entry.type)}</span>
+          </div>
+          <div class="text-sm mt-0.5">${escapeHtml(entry.note)}</div>
+        `
+        list.appendChild(div)
+      })
+    }
+
+    // --- FORGE / SIM ---
+    function showForgeModal() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+      
+      const container = document.getElementById('forge-decisions')
+      container.innerHTML = `
+        <div class="text-sm font-medium mb-2">Decision Palette for ${biz.name}</div>
+        
+        <label class="flex items-center gap-3 text-sm py-1">
+          <input type="checkbox" id="dec-marketing" class="accent-[#b4ff39]"> 
+          <span>Aggressive marketing push (+25–40% spend this quarter)</span>
+        </label>
+        <label class="flex items-center gap-3 text-sm py-1">
+          <input type="checkbox" id="dec-price-up" class="accent-[#b4ff39]"> 
+          <span>Raise prices 12–18% on new work</span>
+        </label>
+        <label class="flex items-center gap-3 text-sm py-1">
+          <input type="checkbox" id="dec-contractor" class="accent-[#b4ff39]"> 
+          <span>Hire first (or next) contractor / specialist</span>
+        </label>
+        <label class="flex items-center gap-3 text-sm py-1">
+          <input type="checkbox" id="dec-cost-cut" class="accent-[#b4ff39]"> 
+          <span>Trim 12–18% of non-essential fixed costs</span>
+        </label>
+      `
+      
+      document.getElementById('forge-modal').classList.remove('hidden')
+      document.getElementById('forge-modal').classList.add('flex')
+    }
+
+    function closeForgeModal() {
+      const modal = document.getElementById('forge-modal')
+      modal.classList.remove('flex')
+      modal.classList.add('hidden')
+    }
+
+    function executeForgeSimulation() {
+      const biz = state.businesses.find(b => b.id === state.currentVentureId)
+      if (!biz) return
+      
+      const decisions = {
+        marketingPush: document.getElementById('dec-marketing').checked ? 0.32 : 0,
+        priceChange: document.getElementById('dec-price-up').checked ? 15 : 0,
+        hireContractor: document.getElementById('dec-contractor').checked,
+        costCut: document.getElementById('dec-cost-cut').checked ? 0.15 : 0
+      }
+      
+      const result = simulateQuarter(biz, decisions)
+      
+      closeForgeModal()
+      
+      // Show results
+      const xpSection = Object.keys(result.xpGains).length > 0 
+        ? `
+          <div class="text-xs text-slate-400 mb-1">${result.wasRepeat ? 'REPEAT REVIEW — NO XP AWARDED' : 'COMPETENCY INSIGHTS FROM THIS REVIEW'}</div>
+          <div class="flex flex-wrap gap-2 mb-6">
+            ${Object.entries(result.xpGains).map(([s,v]) => 
+              `<div class="text-xs px-3 py-1 bg-emerald-900/40 text-emerald-300 rounded-sm">+${v} ${s}</div>`
+            ).join('')}
+          </div>
+        `
+        : `
+          <div class="text-xs text-[#b4ff39] mb-4 p-3 bg-[#b4ff39]/10 rounded-sm">
+            No XP awarded. Repeated runs of the Quarterly Review within a short time do not grant competency progress. Use the Forge to genuinely model different decisions.
+          </div>
+        `
+
+      const resultsHTML = `
+        <div class="p-6">
+          <div class="font-semibold text-xl mb-3">Quarterly Review Complete</div>
+          <div class="text-sm leading-relaxed mb-5 text-slate-200">${result.narrative}</div>
+          
+          ${xpSection}
+          
+          <div class="text-xs text-slate-400 mb-1">TAX IMPACT (MODELED)</div>
+          <div class="text-sm mb-6">New quarterly estimated obligation: <strong>$${result.taxImpact.quarterlyPayment}</strong> 
+            ${result.taxImpact.salesTaxRisk ? '— <span class="text-[#b4ff39]">Nexus risk detected</span>' : ''}
+          </div>
+          
+          <button onclick="this.closest('.fixed').remove(); renderAll()" 
+                  class="w-full py-3 bg-[#b4ff39] hover:bg-[#9ee32e] text-black font-semibold rounded-sm font-semibold">Return to Workshop</button>
+        </div>
+      `
+      
+      const overlay = document.createElement('div')
+      overlay.className = 'fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center z-[110]'
+      overlay.innerHTML = `<div class="executive-panel max-w-lg w-full mx-4 overflow-hidden border border-white/10">${resultsHTML}</div>`
+      document.body.appendChild(overlay)
+      
+      saveState()
+      renderAll()
+    }
+
+    // --- SETTINGS & RESET ---
+    function showSettingsModal() {
+      const modal = document.getElementById('settings-modal')
+      modal.classList.remove('hidden')
+      modal.classList.add('flex')
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settings-modal')
+      modal.classList.remove('flex')
+      modal.classList.add('hidden')
+    }
+
+    function resetWorkshopWithConfirmation() {
+      const confirmed = confirm("This will PERMANENTLY delete ALL data in Founder's Workshop (all ventures, history, XP, everything).\n\nHave you exported a backup JSON first?")
+      if (!confirmed) return
+
+      const doubleConfirm = confirm("Final confirmation: Delete everything and start completely fresh with the New Venture wizard?")
+      if (!doubleConfirm) return
+
+      // Perform full reset
+      localStorage.removeItem('founders-workshop-state')
+      
+      // Reset in-memory state to clean slate
+      state = {
+        version: "0.1",
+        founder: {
+          level: 1,
+          xp: 0,
+          competencies: {
+            "Financial Fluency": 20,
+            "Customer Insight": 20,
+            "Systems & Leverage Design": 25,
+            "Strategic Clarity": 20,
+            "Execution Discipline": 20,
+            "Positioning & Narrative": 20,
+            "Tax & Compliance Fluency": 15
+          }
+        },
+        businesses: [],
+        journal: [],
+        currentVentureId: null,
+        currentVentureTab: 'blueprint'
+      }
+
+      closeSettingsModal()
+
+      // Force fresh render
+      renderAll()
+      navigateTo('portfolio')
+
+      // Immediately launch the wizard for a clean start
+      setTimeout(() => {
+        showNewVentureWizard()
+        showToast("Workshop reset. Fresh start — begin with your first real venture.")
+      }, 350)
+    }
+
+    function resetToPseudoData() {
+      if (!confirm("Replace current data with the rich demo / pseudo businesses?")) return
+
+      // Clear and reseed with high-quality sample data
+      state.businesses = createFallbackExample()
+      state.currentVentureId = state.businesses[0].id
+
+      // Reset founder to a reasonable demo state
+      state.founder = {
+        level: 5,
+        xp: 5200,
+        competencies: {
+          "Financial Fluency": 72,
+          "Customer Insight": 61,
+          "Systems & Leverage Design": 88,
+          "Strategic Clarity": 68,
+          "Execution Discipline": 79,
+          "Positioning & Narrative": 64,
+          "Tax & Compliance Fluency": 48
+        }
+      }
+
+      state.journal = []
+
+      saveState()
+      closeSettingsModal()
+      renderAll()
+      navigateTo('portfolio')
+      showToast("Demo data restored with three rich sample businesses.")
+    }
+
+    // --- NAV & UTILS ---
+    function navigateTo(view) {
+      document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'))
+      document.getElementById('view-' + view).classList.remove('hidden')
+      
+      // Update sidebar active state
+      document.querySelectorAll('[id^="nav-"]').forEach(el => el.classList.remove('active'))
+      const nav = document.getElementById('nav-' + view)
+      if (nav) nav.classList.add('active')
+      
+      if (view === 'venture') {
+        const biz = state.businesses.find(b => b.id === state.currentVentureId)
+        if (biz) renderCurrentVentureTab(biz)
+      }
+      if (view === 'ledger') renderSkillLedger()
+      if (view === 'journal') renderJournal()
+    }
+
+    function showNewVentureWizard() {
+      const name = prompt("New venture name\n\nExamples:\n• Arcane Press — Fine Art & POD\n• Schimke Video Systems\n• [Future Tooling Product]")
+      if (!name) return
+      
+      const newBiz = {
+        id: 'biz-' + Date.now(),
+        name: name,
+        thesis: "New venture — fill in the Blueprint and Tax profile with real details.",
+        stage: "Discovery",
+        canvas: {
+          customerSegments: "", valuePropositions: "", channels: "", customerRelationships: "",
+          revenueStreams: "", keyResources: "", keyActivities: "", keyPartnerships: "", costStructure: ""
+        },
+        metrics: {
+          monthlyRevenueRunRate: 0, grossMarginPercent: 0.65, cashOnHand: 8000,
+          activeCustomers: 0, avgRevenuePerCustomer: 0, monthlyBurn: 1200,
+          ltv: 0, cac: 0, churnRateMonthly: 0.08
+        },
+        tax: {
+          entityType: "SoleProp", states: ["MN"], salesTaxPermit: false,
+          homeOfficeSqFt: 80, majorDeductionsYtd: [], contractor1099Count: 0,
+          estimatedQuarterlyTax: 600
+        },
+        assumptions: { priceElasticity: -1.1, marketingCACMultiplier: 1.0 },
+        history: [],
+        lastSimulated: null,
+        lastReviewTimestamp: 0
+      }
+      
+      state.businesses.push(newBiz)
+      state.currentVentureId = newBiz.id
+      saveState()
+      renderAll()
+      navigateTo('venture')
+      switchVentureTab('blueprint')
+      showToast("New venture created. Complete the Blueprint and Tax profile with your real data.")
+    }
+
+    function runGlobalSimulation() {
+      if (!confirm("Run a light quarterly review pass on ALL active ventures? Rapid repeats award no XP (by design).")) return
+      
+      state.businesses.forEach(biz => {
+        simulateQuarter(biz, {})
+      })
+      
+      saveState()
+      renderAll()
+      showToast("Portfolio review pass completed. Check individual ventures for details.")
+    }
+
+    function updateTaxProfileFromUI() {
+      // helper if needed
+    }
+
+    function saveCurrentVenture() {
+      saveState()
+      showToast("All changes saved locally.")
+      renderPortfolio()
+    }
+
+    function showCommandPalette() {
+      const cmd = prompt("Quick command (type: new, forge, portfolio, ledger, export)")
+      if (!cmd) return
+      const c = cmd.toLowerCase().trim()
+      if (c.includes('new')) showNewVentureWizard()
+      else if (c.includes('forge')) { navigateTo('venture'); setTimeout(showForgeModal, 120) }
+      else if (c.includes('portfolio')) navigateTo('portfolio')
+      else if (c.includes('ledger')) navigateTo('ledger')
+      else if (c.includes('export')) exportState()
+      else showToast("Unknown command")
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast')
+      document.getElementById('toast-message').textContent = msg
+      toast.classList.remove('hidden')
+      toast.classList.add('flex')
+      setTimeout(() => {
+        toast.classList.remove('flex')
+        toast.classList.add('hidden')
+      }, 2600)
+    }
+
+    // --- INITIALIZATION ---
+    function init() {
+      // Tailwind script config (optional dark refinements)
+      loadState()
+      
+      // Initial render (no artificial delay)
+      renderAll()
+      
+      // Default to portfolio view
+      document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'))
+      document.getElementById('view-portfolio').classList.remove('hidden')
+      
+      // Keyboard hint
+      console.log('%c[Founders Workshop] Ctrl/Cmd+K for command palette. Data is 100% local.', 'color:#64748b')
+      
+      // Keyboard support
+      document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault()
+          showCommandPalette()
+        }
+        if (e.key === '?' && document.activeElement.tagName === 'BODY') {
+          e.preventDefault()
+          navigateTo('codex')
+        }
+      })
+      
+      // Auto-save every 45s
+      setInterval(() => {
+        if (state.businesses.length > 0) saveState()
+      }, 45000)
+    }
+
+    window.onload = init
+  </script>
+</body>
+</html>
