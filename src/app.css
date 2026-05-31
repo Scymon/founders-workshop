@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent:        #b4ff39;
+  --color-accent-dark:   #9ee32e;
+  --color-accent-dim:    rgba(180, 255, 57, 0.15);
+  --color-bg:            #0a0a0a;
+  --color-panel:         #111111;
+  --color-panel-raised:  #1a1a1a;
+  --color-border:        rgba(255, 255, 255, 0.07);
+  --color-border-bright: rgba(255, 255, 255, 0.13);
+  --color-text:          #f0f0f0;
+  --color-muted:         #71717a;
+  --color-subtle:        #3f3f46;
+
+  --font-display: 'Chakra Petch', 'Instrument Sans', system-ui, sans-serif;
+  --font-body:    'Instrument Sans', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-feature-settings: "tnum" 1, "cv02" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glass panel */
+.glass {
+  background: rgba(12, 12, 12, 0.72);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 8px 32px -8px rgba(0,0,0,0.45);
+  border-radius: 2px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.glass:hover {
+  border-color: var(--color-border-bright);
+  background: rgba(12, 12, 12, 0.82);
+}
+.glass-raised {
+  background: rgba(20, 20, 20, 0.85);
+  border: 1px solid var(--color-border-bright);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  box-shadow: 0 16px 48px -12px rgba(0,0,0,0.6);
+  border-radius: 2px;
+}
+
+/* Display font */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* Section label */
+.section-label {
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  color: var(--color-muted);
+  text-transform: uppercase;
+}
+
+/* Primary button */
+.btn-primary {
+  background: var(--color-accent);
+  color: #0a0a0a;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border: 1px solid var(--color-accent-dark);
+  box-shadow: 0 2px 0 var(--color-accent-dark), 0 4px 10px rgba(0,0,0,0.35);
+  border-radius: 2px;
+  transition: all 0.1s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary:hover  { background: #c1ff52; transform: translateY(-1px); }
+.btn-primary:active { background: #a3e635; transform: translateY(1px); box-shadow: 0 1px 0 var(--color-accent-dark); }
+
+/* Ghost button */
+.btn-ghost {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--color-border);
+  border-radius: 2px;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.08); }
+
+/* Form inputs */
+.input {
+  background: #0d0d0d;
+  border: 1px solid #2a2a2a;
+  color: var(--color-text);
+  border-radius: 2px;
+  transition: border-color 0.1s ease, box-shadow 0.1s ease;
+  font-family: var(--font-body);
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(180, 255, 57, 0.1);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+/* Tabular numbers for financial data */
+.tabnum { font-variant-numeric: tabular-nums; }
