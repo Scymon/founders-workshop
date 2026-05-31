@@ -148,4 +148,130 @@ Inspired by real tools the user has already shipped (Shorts Machine, Townmap.Dir
 
 Open it. Add your real ventures. Run the numbers. Get sharper.
 
+---
+
+## v0.2 Rebuild Specification
+
+### Decision Summary
+
+The v0.1 prototype proved the concept. The v0.2 rebuild is a clean rewrite that preserves what worked — the portfolio bench tree, the glassmorphic style, the gamified progression system, the tax modeling depth — and replaces what didn't: the single-file architecture, the localStorage persistence, and the hardcoded prototype constraints.
+
+This is not an incremental improvement. It is a proper application built with a production-grade stack from the start.
+
+---
+
+### Stack
+
+**Tauri 2** is the native desktop shell. It wraps the Svelte frontend in a native window, provides access to the file system and SQLite database via Rust plugins, handles auto-update via GitHub Releases, and produces a proper installable `.exe` on Windows. Tauri was chosen over Electron because it is dramatically smaller, faster, and uses the system webview rather than bundling Chromium.
+
+**Svelte 5 + Vite** is the frontend framework. Svelte compiles to vanilla JS with no virtual DOM overhead, making it the lightest possible framework for a reactive dashboard. Its reactivity model — where `$state`, `$derived`, and `$effect` replace the current global mutation pattern — maps cleanly onto the existing app's data flow. Vite provides instant hot module replacement during development so every file save appears in the running app window immediately, identical to working on a React web app.
+
+**Tailwind v4** replaces the CDN Tailwind used in v0.1. The custom design tokens — the chartreuse accent (`#b4ff39`), dark panel backgrounds, border opacities — are defined once in a config file and referenced everywhere instead of being scattered as inline hex values throughout the markup.
+
+**SQLite via `tauri-plugin-sql`** replaces localStorage. SQLite is a real relational database stored as a single file on the user's machine. It has no size cap, survives browser clears, supports proper queries for consolidated portfolio views, and maintains full relational history without the v0.1 problem of everything living in one unstructured JSON blob.
+
+**GitHub Releases** serves the auto-update manifest. When a new version is published as a GitHub Release, the app checks on startup and prompts the user to update. No separate server infrastructure required.
+
+---
+
+### Database Schema
+
+The schema is designed so each venture is fully self-contained in its own rows, while cross-venture queries (consolidated cash, total runway, portfolio-level tax position) are natural aggregations rather than hacks on a JSON blob.
+
+**ventures** — one row per venture. Stores id, name, thesis, stage, parent\_id (nullable, for the tree hierarchy), entity\_type, created\_at, updated\_at. The parent\_id foreign key on the same table is what drives the portfolio tree — a venture with a null parent\_id is a root node, everything else is a child.
+
+**canvas\_blocks** — one row per Business Model Canvas block per venture. Stores venture\_id, block\_key (customerSegments, valuePropositions, etc.), and content. Separating canvas blocks into their own table means coherence scoring is a query rather than a JSON parse, and individual blocks can be updated without touching the whole venture row.
+
+**metrics** — one row per venture storing the current financial snapshot: monthly\_revenue\_run\_rate, gross\_margin\_percent, cash\_on\_hand, monthly\_burn, active\_customers, avg\_revenue\_per\_customer, cac, churn\_rate\_monthly. This is the live numbers the Instruments tab reads and writes.
+
+**metrics\_history** — append-only log of metrics snapshots. Every time a Forge simulation runs or the user manually saves a scenario, a row is written here with a timestamp. This is what makes the 12-month projection chart meaningful over time and enables the persistent scenario branching proposed in the feature list.
+
+**tax\_profiles** — one row per venture. Stores entity\_type, operating\_states (JSON array), sales\_tax\_permit, home\_office\_sq\_ft, contractor\_1099\_count, estimated\_quarterly\_tax, major\_deductions (JSON array).
+
+**infrastructure\_items** — one row per asset per venture. Stores venture\_id, name, category, monthly\_cost, one\_time\_cost, notes. These roll up into burn calculations automatically.
+
+**forge\_runs** — one row per Forge simulation. Stores venture\_id, decisions (JSON), narrative, xp\_gains (JSON), tax\_impact (JSON), was\_repeat, created\_at. The full simulation output is preserved permanently rather than only the last journal entry surviving.
+
+**journal\_entries** — one row per event across all ventures. Stores venture\_id, type (simulation, decision, milestone, note), note text, xp\_gains (JSON), created\_at. Replaces the in-memory journal array from v0.1 with no cap on entries and proper cross-venture querying.
+
+**founder\_profile** — single row. Stores level, xp, competency scores (one column per competency), gamification\_enabled (boolean). The gamification toggle lives here rather than in a settings file so it travels with exports.
+
+**scenarios** — named saved what-if states per venture. Stores venture\_id, name, metrics\_snapshot (JSON), assumptions (JSON), created\_at. These feed directly into Forge runs for consequence-locked simulations.
+
+---
+
+### Component Architecture
+
+The Svelte component tree mirrors the existing app's navigation structure but with clean separation of concerns. Every section that was a `div` conditionally shown or hidden in v0.1 becomes its own component with its own file.
+
+**App.svelte** is the root. It initializes the database connection, loads founder profile and venture list, and renders the shell: top bar, sidebar, and the active view. Global state (current venture, current tab, founder XP) lives here as Svelte 5 `$state` runes and is passed down via props or Svelte context.
+
+**PortfolioBench.svelte** owns the diagram view. The two-pass tree layout algorithm, the SVG connector drawing, and the drag-and-drop logic all move here from the current inline functions. It reads the ventures list with their parent\_id relationships from the database and computes positions on every render. The card component is extracted as **VentureCard.svelte** — receives a venture object as a prop, handles its own drag events, emits events upward for parent changes.
+
+**VentureWorkspace.svelte** is the per-venture container. It owns the tab navigation (Blueprint, Instruments, Infrastructure, Tax) and passes the current venture down to each tab component. Tab state is local to this component.
+
+**BlueprintTab.svelte** renders the Business Model Canvas grid. Each block is an editable textarea that writes directly to the canvas\_blocks table on change. Coherence score is a derived value computed from the nine block contents.
+
+**InstrumentsTab.svelte** renders the metrics dashboard, the core metrics editor form, the what-if sliders, and the projection chart. The metrics editor writes to the metrics table. The projection chart reads from metrics\_history for context and computes forward from current metrics.
+
+**InfrastructureTab.svelte** renders the infrastructure list and the add-asset modal. The modal is a proper slide-in panel with a form — no browser `prompt()` dialogs.
+
+**TaxTab.svelte** renders the tax and compliance form. Writes to tax\_profiles on change and reads the computed tax position from the engine.
+
+**ForgeModal.svelte** renders the quarterly stress test. Decisions are selectable from a default palette and can be extended with free-text custom decisions. On execution it writes to forge\_runs and journal\_entries and dispatches XP updates to the founder profile.
+
+**SkillLedger.svelte** renders competency bars and the activity feed. The feed reads from journal\_entries filtered to events with xp\_gains, showing each event as a dated line with the competency and points earned.
+
+**Codex.svelte** renders the searchable knowledge base. Entries are seeded from a static array but the table supports user-added entries in v0.2.
+
+**Journal.svelte** renders the full event feed across all ventures with no artificial cap, paginated from the journal\_entries table.
+
+**SettingsModal.svelte** handles export, import, reset, gamification toggle, and data management. Export produces both a full JSON backup and a per-venture HTML report.
+
+---
+
+### Design System
+
+The v0.2 design system is a formalized version of what v0.1 arrived at through iteration. The core aesthetic is **dark glassmorphic with chartreuse structural accents** — surfaces that feel like frosted dark glass, with the chartreuse used only for hierarchy signals and active states, not decoration.
+
+The Tailwind config defines the full token set: `--color-accent` (`#b4ff39`), `--color-accent-dark` (`#9ee32e`), `--color-bg` (`#0a0a0a`), `--color-panel` (`#161616`), `--color-panel-elevated` (`#1f1f1f`), `--color-border` (`rgba(255,255,255,0.07)`). Every component uses these tokens — no hardcoded hex values in markup.
+
+Glass panels use `backdrop-filter: blur(24px)` with `background: rgba(12,12,12,0.72)` and a 1px white/7% border. Elevated panels (modals, dropdowns) use a slightly higher opacity and stronger blur. The hierarchy is: background → panel → elevated panel → modal.
+
+Typography uses Chakra Petch for display headings and navigation labels (the industrial uppercase feel), and Instrument Sans for body text and data values. Tabular nums are enabled globally for all financial figures so numbers don't shift width as they update.
+
+The chartreuse accent appears on: active nav items (left border), active card selection (ring), SVG connector lines in the portfolio tree, primary buttons, XP and progress bars, coherence scores, and metric highlights. It does not appear on decorative elements, hover states of non-interactive items, or body text.
+
+---
+
+### Gamification Layer
+
+Gamification is a first-class, non-optional core feature. It can be visually quieted via a settings toggle but the underlying system always runs. The design principle is **war room scoreboard, not mobile game** — the progression should feel like evidence of serious work, not a reward for clicking buttons.
+
+The seven competencies (Financial Fluency, Customer Insight, Systems & Leverage Design, Strategic Clarity, Execution Discipline, Positioning & Narrative, Tax & Compliance Fluency) remain. XP awards are tied to specific deliberate actions: running a Forge simulation with real decisions, updating metrics with actual data, completing a full canvas, hitting tax compliance milestones. The repeat-run guard remains and is extended — the same decision combination on the same venture within the same calendar week awards no XP.
+
+The global level and XP bar live in the top bar at all levels. The competency bars in the Skill Ledger show scores, recent gains, and the activity feed. At higher levels the activity feed becomes the primary motivation surface — a record of rigorous thinking — rather than the level number itself.
+
+---
+
+### Migration from v0.1
+
+The v0.1 JSON export format is supported as an import target in v0.2. On import, the app reads the existing JSON structure, maps ventures into the new schema, creates canvas\_blocks rows from the canvas object, writes metrics, tax\_profiles, and infrastructure\_items from their respective objects, and imports journal entries into the new journal\_entries table. Founder profile XP and competencies carry over directly.
+
+The v0.1 seed data (Arcane Press, Velocity Systems, Forge & Co) is preserved as the default onboarding dataset in v0.2, giving the user an immediate working example that reflects real creative business types.
+
+---
+
+### Development Workflow
+
+Run `npm run tauri dev` to start. Tauri opens a native app window. Vite serves the Svelte frontend with hot module replacement — every file save updates the running window instantly. The SQLite database is created automatically on first run in the app's data directory.
+
+To ship an update: bump the version in `tauri.conf.json`, push a tagged release to GitHub, and attach the built installers. The app checks the GitHub Releases API on startup and prompts the user to download and install the update. No separate update server required.
+
+---
+
+### What This Is Not
+
+This is not a SaaS product. It is not multi-user. It does not sync to the cloud. It does not require an account or internet connection to run. It is a serious local tool for a single operator who wants MBA-level rigor on their own machine, with their own data, under their own control.
+
 Welcome to the Workshop.
